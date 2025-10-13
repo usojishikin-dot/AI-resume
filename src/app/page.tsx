@@ -55,9 +55,9 @@ export default function Home() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Link href="/analyze" passHref>
-                <Button className="w-full" size="lg" variant="secondary">
-                  Start Analysis
+              <Link href="/analyze" legacyBehavior passHref>
+                <Button asChild className="w-full" size="lg">
+                  <a>Start Analysis</a>
                 </Button>
               </Link>
             </CardContent>
@@ -76,9 +76,9 @@ export default function Home() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Link href="/generate" passHref>
-                <Button className="w-full" size="lg">
-                  Generate New Resume
+              <Link href="/generate" legacyBehavior passHref>
+                <Button asChild className="w-full" size="lg">
+                  <a>Generate New Resume</a>
                 </Button>
               </Link>
             </CardContent>
