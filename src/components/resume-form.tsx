@@ -3,11 +3,12 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Loader2, Sparkles } from "lucide-react";
+import { Loader2, Sparkles, Search, FileUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
+import { useState } from "react";
 
 const formSchema = z.object({
   resumeText: z.string().min(50, { message: "Resume text must be at least 50 characters." }),
@@ -18,6 +19,7 @@ type FormValues = z.infer<typeof formSchema>;
 
 interface ResumeFormProps {
   onAnalyze: (resumeText: string, jobDescription: string) => void;
+  onGenerate: (resumeText: string, jobDescription: string) => void;
   isLoading: boolean;
 }
 
@@ -52,7 +54,9 @@ Requirements:
 - Experience with popular React.js workflows (such as Flux or Redux)
 ...`;
 
-export function ResumeForm({ onAnalyze, isLoading }: ResumeFormProps) {
+export function ResumeForm({ onAnalyze, onGenerate, isLoading }: ResumeFormProps) {
+  const [activeSubmit, setActiveSubmit] = useState<'analyze' | 'generate' | null>(null);
+
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -62,7 +66,11 @@ export function ResumeForm({ onAnalyze, isLoading }: ResumeFormProps) {
   });
 
   const onSubmit = (data: FormValues) => {
-    onAnalyze(data.resumeText, data.jobDescription);
+    if (activeSubmit === 'analyze') {
+      onAnalyze(data.resumeText, data.jobDescription);
+    } else if (activeSubmit === 'generate') {
+      onGenerate(data.resumeText, data.jobDescription);
+    }
   };
 
   return (
@@ -110,17 +118,30 @@ export function ResumeForm({ onAnalyze, isLoading }: ResumeFormProps) {
                 )}
               />
             </div>
-            <div className="flex justify-center">
-              <Button type="submit" disabled={isLoading} size="lg">
-                {isLoading ? (
+            <div className="flex justify-center gap-4">
+              <Button type="submit" disabled={isLoading} size="lg" variant="secondary" onClick={() => setActiveSubmit('analyze')}>
+                {isLoading && activeSubmit === 'analyze' ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     Analyzing...
                   </>
                 ) : (
                   <>
+                    <Search className="mr-2 h-4 w-4" />
+                    Analyze Resume
+                  </>
+                )}
+              </Button>
+              <Button type="submit" disabled={isLoading} size="lg" onClick={() => setActiveSubmit('generate')}>
+                {isLoading && activeSubmit === 'generate' ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Generating...
+                  </>
+                ) : (
+                  <>
                     <Sparkles className="mr-2 h-4 w-4" />
-                    Analyze My Resume
+                    Generate Resume
                   </>
                 )}
               </Button>

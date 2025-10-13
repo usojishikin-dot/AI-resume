@@ -14,26 +14,19 @@ import { analyzeAtsCompatibility } from "@/ai/flows/ai-analyze-ats-compatibility
 import { aiRewriteResumeForJob } from "@/ai/flows/ai-rewrite-resume-for-job";
 
 export default function Home() {
-  const [analysis, setAnalysis] = useState<AnalysisResults | null>(null);
+  const [analysis, setAnalysis] = useState<Partial<AnalysisResults> | null>(null);
   const [originalResume, setOriginalResume] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
+  const [activeMode, setActiveMode] = useState<'analyze' | 'generate' | null>(null);
   const { toast } = useToast();
 
   const handleAnalyze = async (resumeText: string, jobDescription: string) => {
     setIsLoading(true);
     setOriginalResume(resumeText);
+    setActiveMode('analyze');
     try {
-      const [summaryResult, atsResult, rewriteResult] = await Promise.all([
-        generateProfessionalSummary({ resumeText, jobDescription }),
-        analyzeAtsCompatibility({ resumeText, jobDescription }),
-        aiRewriteResumeForJob({ resumeText, jobDescription }),
-      ]);
-
-      setAnalysis({
-        ...summaryResult,
-        ...atsResult,
-        ...rewriteResult,
-      });
+      const atsResult = await analyzeAtsCompatibility({ resumeText, jobDescription });
+      setAnalysis(atsResult);
     } catch (error) {
       console.error("Analysis failed:", error);
       toast({
@@ -47,9 +40,37 @@ export default function Home() {
     }
   };
 
+  const handleGenerate = async (resumeText: string, jobDescription: string) => {
+    setIsLoading(true);
+    setOriginalResume(resumeText);
+    setActiveMode('generate');
+    try {
+      const [summaryResult, rewriteResult] = await Promise.all([
+        generateProfessionalSummary({ resumeText, jobDescription }),
+        aiRewriteResumeForJob({ resumeText, jobDescription }),
+      ]);
+
+      setAnalysis({
+        ...summaryResult,
+        ...rewriteResult,
+      });
+    } catch (error) {
+      console.error("Generation failed:", error);
+      toast({
+        variant: "destructive",
+        title: "Generation Failed",
+        description:
+          "There was an error processing your request. Please try again.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
   const handleReset = () => {
     setAnalysis(null);
     setOriginalResume("");
+    setActiveMode(null);
   };
 
   return (
@@ -71,7 +92,7 @@ export default function Home() {
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.5 }}
           >
-            <ResumeForm onAnalyze={handleAnalyze} isLoading={isLoading} />
+            <ResumeForm onAnalyze={handleAnalyze} onGenerate={handleGenerate} isLoading={isLoading} />
           </motion.div>
         ) : (
           <motion.div
@@ -85,6 +106,7 @@ export default function Home() {
               analysis={analysis}
               originalResume={originalResume}
               onReset={handleReset}
+              mode={activeMode!}
             />
           </motion.div>
         )}
