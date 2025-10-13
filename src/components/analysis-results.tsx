@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowLeft, CheckCircle, FileText, Lightbulb, ListChecks, RefreshCw, Star, XCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle, FileText, Lightbulb, ListChecks, RefreshCw, Sparkles, Star, XCircle } from "lucide-react";
 import type { AnalysisResults } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
