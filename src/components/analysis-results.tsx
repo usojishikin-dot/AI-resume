@@ -121,18 +121,18 @@ export function AnalysisResultsDisplay({ analysis, originalResume, onReset }: An
           <CardHeader>
             <CardTitle className="flex items-center gap-2 font-headline">
               <RefreshCw className="w-6 h-6 text-primary" />
-              AI-Rewritten Resume
+              AI-Generated Resume for Job
             </CardTitle>
-            <CardDescription>Your resume, optimized for the job description.</CardDescription>
+            <CardDescription>A new version of your resume, tailored for the job description.</CardDescription>
           </CardHeader>
           <CardContent className="grid md:grid-cols-2 gap-6">
             <div>
-              <h3 className="font-semibold mb-2">Before</h3>
+              <h3 className="font-semibold mb-2">Original Resume</h3>
               <Textarea value={originalResume} readOnly className="h-96 font-code text-xs" />
             </div>
             <div>
               <h3 className="font-semibold mb-2 flex items-center gap-2 text-primary">
-                <Sparkles className="w-4 h-4" /> After (Optimized)
+                <Sparkles className="w-4 h-4" /> Generated Resume (Optimized)
               </h3>
               <Textarea value={analysis.rewrittenResume} readOnly className="h-96 font-code text-xs bg-secondary border-primary" />
             </div>
