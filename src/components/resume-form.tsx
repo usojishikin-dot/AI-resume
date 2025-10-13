@@ -3,12 +3,11 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Loader2, Sparkles, Search, FileUp } from "lucide-react";
+import { Loader2, Sparkles, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
-import { useState } from "react";
 
 const formSchema = z.object({
   resumeText: z.string().min(50, { message: "Your information must be at least 50 characters." }),
@@ -18,9 +17,10 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 interface ResumeFormProps {
-  onAnalyze: (resumeText: string, jobDescription: string) => void;
-  onGenerate: (resumeText: string, jobDescription: string) => void;
+  onAnalyze?: (resumeText: string, jobDescription: string) => void;
+  onGenerate?: (resumeText: string, jobDescription: string) => void;
   isLoading: boolean;
+  mode: 'analyze' | 'generate';
 }
 
 const resumePlaceholder = `John Doe
@@ -54,9 +54,7 @@ Requirements:
 - Experience with popular React.js workflows (such as Flux or Redux)
 ...`;
 
-export function ResumeForm({ onAnalyze, onGenerate, isLoading }: ResumeFormProps) {
-  const [activeSubmit, setActiveSubmit] = useState<'analyze' | 'generate' | null>(null);
-
+export function ResumeForm({ onAnalyze, onGenerate, isLoading, mode }: ResumeFormProps) {
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -66,18 +64,26 @@ export function ResumeForm({ onAnalyze, onGenerate, isLoading }: ResumeFormProps
   });
 
   const onSubmit = (data: FormValues) => {
-    if (activeSubmit === 'analyze') {
+    if (mode === 'analyze' && onAnalyze) {
       onAnalyze(data.resumeText, data.jobDescription);
-    } else if (activeSubmit === 'generate') {
+    } else if (mode === 'generate' && onGenerate) {
       onGenerate(data.resumeText, data.jobDescription);
     }
   };
 
+  const isAnalyzeMode = mode === 'analyze';
+
   return (
     <Card className="max-w-4xl mx-auto">
       <CardHeader className="text-center">
-        <CardTitle className="text-3xl font-bold font-headline">Optimize Your Resume with AI</CardTitle>
-        <CardDescription>Paste your information and the job description to get started.</CardDescription>
+        <CardTitle className="text-3xl font-bold font-headline">
+          {isAnalyzeMode ? 'Analyze Your Resume' : 'Generate a New Resume'}
+        </CardTitle>
+        <CardDescription>
+          {isAnalyzeMode
+            ? 'Paste your resume and the job description to get an in-depth analysis.'
+            : 'Provide your details and a job description to create a tailored resume.'}
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -88,7 +94,7 @@ export function ResumeForm({ onAnalyze, onGenerate, isLoading }: ResumeFormProps
                 name="resumeText"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-lg font-semibold">Your Information</FormLabel>
+                    <FormLabel className="text-lg font-semibold">Your Information / Resume</FormLabel>
                     <FormControl>
                       <Textarea
                         placeholder={resumePlaceholder}
@@ -119,32 +125,35 @@ export function ResumeForm({ onAnalyze, onGenerate, isLoading }: ResumeFormProps
               />
             </div>
             <div className="flex justify-center gap-4">
-              <Button type="submit" disabled={isLoading} size="lg" variant="secondary" onClick={() => setActiveSubmit('analyze')}>
-                {isLoading && activeSubmit === 'analyze' ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Analyzing...
-                  </>
-                ) : (
-                  <>
-                    <Search className="mr-2 h-4 w-4" />
-                    Analyze Resume
-                  </>
-                )}
-              </Button>
-              <Button type="submit" disabled={isLoading} size="lg" onClick={() => setActiveSubmit('generate')}>
-                {isLoading && activeSubmit === 'generate' ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Generating...
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="mr-2 h-4 w-4" />
-                    Generate Resume
-                  </>
-                )}
-              </Button>
+              {isAnalyzeMode ? (
+                <Button type="submit" disabled={isLoading} size="lg">
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Analyzing...
+                    </>
+                  ) : (
+                    <>
+                      <Search className="mr-2 h-4 w-4" />
+                      Analyze Resume
+                    </>
+                  )}
+                </Button>
+              ) : (
+                <Button type="submit" disabled={isLoading} size="lg">
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Generating...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="mr-2 h-4 w-4" />
+                      Generate Resume
+                    </>
+                  )}
+                </Button>
+              )}
             </div>
           </form>
         </Form>

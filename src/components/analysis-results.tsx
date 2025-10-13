@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowLeft, CheckCircle, FileText, Lightbulb, ListChecks, RefreshCw, Sparkles, Star, XCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle, FileText, Lightbulb, ListChecks, RefreshCw, Search, Sparkles, Star, XCircle } from "lucide-react";
 import type { AnalysisResults } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -82,7 +82,7 @@ export function AnalysisResultsDisplay({ analysis, originalResume, onReset, mode
           </p>
         </div>
         <Button onClick={onReset} variant="outline">
-          <ArrowLeft className="mr-2" /> Start New Analysis
+          <ArrowLeft className="mr-2" /> Start Over
         </Button>
       </div>
 
@@ -121,7 +121,7 @@ export function AnalysisResultsDisplay({ analysis, originalResume, onReset, mode
               </CardHeader>
               <CardContent className="grid md:grid-cols-2 gap-6">
                 <div>
-                  <h3 className="font-semibold mb-2">Original Resume</h3>
+                  <h3 className="font-semibold mb-2">Original Information</h3>
                   <Textarea value={originalResume} readOnly className="h-96 font-code text-xs" />
                 </div>
                 <div>

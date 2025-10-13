@@ -1,78 +1,18 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles } from "lucide-react";
-
-import { useToast } from "@/hooks/use-toast";
-import type { AnalysisResults } from "@/lib/types";
-import { ResumeForm } from "@/components/resume-form";
-import { AnalysisResultsDisplay } from "@/components/analysis-results";
+import { motion } from "framer-motion";
+import { Sparkles, Search, FileText } from "lucide-react";
+import Link from "next/link";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/logo";
-import { generateProfessionalSummary } from "@/ai/flows/ai-generate-professional-summary";
-import { analyzeAtsCompatibility } from "@/ai/flows/ai-analyze-ats-compatibility";
-import { aiRewriteResumeForJob } from "@/ai/flows/ai-rewrite-resume-for-job";
+
+const featureCardVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0 },
+};
 
 export default function Home() {
-  const [analysis, setAnalysis] = useState<Partial<AnalysisResults> | null>(null);
-  const [originalResume, setOriginalResume] = useState<string>("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [activeMode, setActiveMode] = useState<'analyze' | 'generate' | null>(null);
-  const { toast } = useToast();
-
-  const handleAnalyze = async (resumeText: string, jobDescription: string) => {
-    setIsLoading(true);
-    setOriginalResume(resumeText);
-    setActiveMode('analyze');
-    try {
-      const atsResult = await analyzeAtsCompatibility({ resumeText, jobDescription });
-      setAnalysis(atsResult);
-    } catch (error) {
-      console.error("Analysis failed:", error);
-      toast({
-        variant: "destructive",
-        title: "Analysis Failed",
-        description:
-          "There was an error processing your request. Please try again.",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleGenerate = async (resumeText: string, jobDescription: string) => {
-    setIsLoading(true);
-    setOriginalResume(resumeText);
-    setActiveMode('generate');
-    try {
-      const [summaryResult, rewriteResult] = await Promise.all([
-        generateProfessionalSummary({ resumeText, jobDescription }),
-        aiRewriteResumeForJob({ resumeText, jobDescription }),
-      ]);
-
-      setAnalysis({
-        ...summaryResult,
-        ...rewriteResult,
-      });
-    } catch (error) {
-      console.error("Generation failed:", error);
-      toast({
-        variant: "destructive",
-        title: "Generation Failed",
-        description:
-          "There was an error processing your request. Please try again.",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  }
-
-  const handleReset = () => {
-    setAnalysis(null);
-    setOriginalResume("");
-    setActiveMode(null);
-  };
-
   return (
     <main className="container mx-auto px-4 py-8 md:py-12">
       <header className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-8 md:mb-12">
@@ -83,34 +23,69 @@ export default function Home() {
         </div>
       </header>
 
-      <AnimatePresence mode="wait">
-        {!analysis ? (
-          <motion.div
-            key="form"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.5 }}
-          >
-            <ResumeForm onAnalyze={handleAnalyze} onGenerate={handleGenerate} isLoading={isLoading} />
-          </motion.div>
-        ) : (
-          <motion.div
-            key="results"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.5 }}
-          >
-            <AnalysisResultsDisplay
-              analysis={analysis}
-              originalResume={originalResume}
-              onReset={handleReset}
-              mode={activeMode!}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <motion.div 
+        className="text-center mb-12"
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+      >
+        <h1 className="text-4xl md:text-5xl font-bold font-headline mb-4">
+          Upgrade Your Career with AI
+        </h1>
+        <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">
+          Choose a tool below to optimize your resume for your next big opportunity. Get an in-depth analysis or generate a brand-new resume tailored to your dream job.
+        </p>
+      </motion.div>
+
+      <motion.div 
+        className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto"
+        initial="hidden"
+        animate="visible"
+        transition={{ staggerChildren: 0.2 }}
+      >
+        <motion.div variants={featureCardVariants}>
+          <Card className="h-full flex flex-col justify-between hover:shadow-lg hover:border-primary transition-all">
+            <CardHeader>
+              <div className="flex items-center gap-4 mb-2">
+                <Search className="w-10 h-10 text-primary" />
+                <CardTitle className="text-2xl font-headline">Analyze Resume</CardTitle>
+              </div>
+              <CardDescription>
+                Get a detailed analysis of your existing resume. See how it scores against a job description, find missing keywords, and check its ATS compatibility.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Link href="/analyze" passHref>
+                <Button className="w-full" size="lg" variant="secondary">
+                  Start Analysis
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+        </motion.div>
+        
+        <motion.div variants={featureCardVariants}>
+          <Card className="h-full flex flex-col justify-between hover:shadow-lg hover:border-primary transition-all">
+            <CardHeader>
+              <div className="flex items-center gap-4 mb-2">
+                <FileText className="w-10 h-10 text-primary" />
+                <CardTitle className="text-2xl font-headline">Generate Resume</CardTitle>
+              </div>
+              <CardDescription>
+                Provide your professional details and a job description to generate a brand-new, well-structured resume, perfectly tailored for the role.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Link href="/generate" passHref>
+                <Button className="w-full" size="lg">
+                  Generate New Resume
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </motion.div>
+
       <footer className="text-center mt-12 text-sm text-muted-foreground">
         <p>&copy; {new Date().getFullYear()} ResumeFlow AI. All rights reserved.</p>
       </footer>
