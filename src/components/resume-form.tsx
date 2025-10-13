@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/
 import { useState } from "react";
 
 const formSchema = z.object({
-  resumeText: z.string().min(50, { message: "Resume text must be at least 50 characters." }),
+  resumeText: z.string().min(50, { message: "Your information must be at least 50 characters." }),
   jobDescription: z.string().min(50, { message: "Job description must be at least 50 characters." }),
 });
 
@@ -77,7 +77,7 @@ export function ResumeForm({ onAnalyze, onGenerate, isLoading }: ResumeFormProps
     <Card className="max-w-4xl mx-auto">
       <CardHeader className="text-center">
         <CardTitle className="text-3xl font-bold font-headline">Optimize Your Resume with AI</CardTitle>
-        <CardDescription>Paste your resume and the job description to get started.</CardDescription>
+        <CardDescription>Paste your information and the job description to get started.</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -88,7 +88,7 @@ export function ResumeForm({ onAnalyze, onGenerate, isLoading }: ResumeFormProps
                 name="resumeText"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-lg font-semibold">Your Resume</FormLabel>
+                    <FormLabel className="text-lg font-semibold">Your Information</FormLabel>
                     <FormControl>
                       <Textarea
                         placeholder={resumePlaceholder}

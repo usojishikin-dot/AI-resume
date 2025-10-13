@@ -32,19 +32,19 @@ const prompt = ai.definePrompt({
   name: 'aiRewriteResumeForJobPrompt',
   input: {schema: AIRewriteResumeForJobInputSchema},
   output: {schema: AIRewriteResumeForJobOutputSchema},
-  prompt: `You are an expert resume writer specializing in tailoring resumes to specific job descriptions.
+  prompt: `You are an expert resume writer. Your task is to generate a new, well-structured resume for a user based on the information they provide and a specific job description.
 
-You will rewrite the provided resume to be a perfect fit for the provided job description. Pay close attention to keywords, skills, and experience mentioned in the job description and ensure they are well-represented in the rewritten resume.
+You will use the provided user information to create a comprehensive resume. Pay close attention to the skills, experience, and keywords in the job description to ensure the generated resume is highly tailored and optimized for Applicant Tracking Systems (ATS).
 
-You will also generate a professional summary (2-3 lines, no clichés) that highlights the candidate's key qualifications and experience.
+The output should be a complete resume, including a professional summary, work experience, skills, and any other relevant sections.
 
-Resume:
+User Information:
 {{{resumeText}}}
 
 Job Description:
 {{{jobDescription}}}
 
-Rewrite the resume and generate a professional summary.
+Generate a new, well-structured resume and a professional summary.
 `,
 });
 
