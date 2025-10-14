@@ -1,3 +1,4 @@
+
 "use client";
 
 import { motion } from "framer-motion";
@@ -55,7 +56,7 @@ export default function Home() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Link href="/analyze" passHref>
+              <Link href="/analyze">
                 <Button asChild className="w-full" size="lg">
                   <a>Start Analysis</a>
                 </Button>
@@ -76,7 +77,7 @@ export default function Home() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Link href="/generate" passHref>
+              <Link href="/generate">
                 <Button asChild className="w-full" size="lg">
                   <a>Generate New Resume</a>
                 </Button>
