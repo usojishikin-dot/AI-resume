@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 import { useToast } from "@/hooks/use-toast";
 import type { AnalysisResults } from "@/lib/types";
@@ -12,6 +12,7 @@ import { AnalysisResultsDisplay } from "@/components/analysis-results";
 import { Logo } from "@/components/logo";
 import { analyzeAtsCompatibility } from "@/ai/flows/ai-analyze-ats-compatibility";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 export default function AnalyzePage() {
   const [analysis, setAnalysis] = useState<Partial<AnalysisResults> | null>(null);
