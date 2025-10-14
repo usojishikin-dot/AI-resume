@@ -12,7 +12,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { Input } from "./ui/input";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
-import pdf from "pdf-parse/lib/pdf-parse";
+import { Label } from "./ui/label";
+
 
 const formSchema = z.object({
   resumeText: z.string().min(50, { message: "Your information must be at least 50 characters." }),
@@ -78,6 +79,7 @@ export function ResumeForm({ onAnalyze, onGenerate, isLoading, mode }: ResumeFor
         form.setValue("resumeFile", file);
         const arrayBuffer = await file.arrayBuffer();
         try {
+          const pdf = (await import('pdf-parse/lib/pdf-parse')).default;
           const data = await pdf(Buffer.from(arrayBuffer));
           form.setValue("resumeText", data.text);
           form.clearErrors("resumeText");
