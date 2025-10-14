@@ -57,8 +57,8 @@ export default function Home() {
             </CardHeader>
             <CardContent>
               <Link href="/analyze">
-                <Button asChild className="w-full" size="lg">
-                  <a>Start Analysis</a>
+                <Button className="w-full" size="lg">
+                  Start Analysis
                 </Button>
               </Link>
             </CardContent>
@@ -78,8 +78,8 @@ export default function Home() {
             </CardHeader>
             <CardContent>
               <Link href="/generate">
-                <Button asChild className="w-full" size="lg">
-                  <a>Generate New Resume</a>
+                <Button className="w-full" size="lg">
+                  Generate New Resume
                 </Button>
               </Link>
             </CardContent>
