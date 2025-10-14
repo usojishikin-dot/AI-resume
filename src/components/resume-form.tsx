@@ -79,7 +79,8 @@ export function ResumeForm({ onAnalyze, onGenerate, isLoading, mode }: ResumeFor
         form.setValue("resumeFile", file);
         const arrayBuffer = await file.arrayBuffer();
         try {
-          const pdf = (await import('pdf-parse/lib/pdf-parse')).default;
+          // Dynamically import pdf-parse
+          const pdf = (await import('pdf-parse')).default;
           const data = await pdf(Buffer.from(arrayBuffer));
           form.setValue("resumeText", data.text);
           form.clearErrors("resumeText");
