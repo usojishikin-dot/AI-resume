@@ -13,6 +13,7 @@ import { Input } from "./ui/input";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "./ui/label";
+import { getPdfText } from "@/app/actions";
 
 
 const formSchema = z.object({
@@ -78,11 +79,10 @@ export function ResumeForm({ onAnalyze, onGenerate, isLoading, mode }: ResumeFor
       if (file.type === "application/pdf") {
         form.setValue("resumeFile", file);
         const arrayBuffer = await file.arrayBuffer();
+        const buffer = Buffer.from(arrayBuffer);
         try {
-          // Dynamically import pdf-parse
-          const pdf = (await import('pdf-parse')).default;
-          const data = await pdf(Buffer.from(arrayBuffer));
-          form.setValue("resumeText", data.text);
+          const { text } = await getPdfText(buffer);
+          form.setValue("resumeText", text);
           form.clearErrors("resumeText");
         } catch (error) {
           console.error("Failed to parse PDF", error);

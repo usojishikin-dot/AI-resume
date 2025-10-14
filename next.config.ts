@@ -30,16 +30,6 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-   webpack: (config, { isServer }) => {
-    if (!isServer) {
-      // Resolve 'fs' to an empty module on the client side
-      config.resolve.fallback = {
-        ...config.resolve.fallback,
-        fs: false,
-      };
-    }
-    return config;
-  }
 };
 
 export default nextConfig;
