@@ -3,15 +3,21 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Loader2, Sparkles, Search } from "lucide-react";
+import { Loader2, Sparkles, Search, Upload, FileText as FileTextIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
+import { Input } from "./ui/input";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+import pdf from "pdf-parse/lib/pdf-parse";
 
 const formSchema = z.object({
   resumeText: z.string().min(50, { message: "Your information must be at least 50 characters." }),
   jobDescription: z.string().min(50, { message: "Job description must be at least 50 characters." }),
+  resumeFile: z.instanceof(File).optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -55,6 +61,8 @@ Requirements:
 ...`;
 
 export function ResumeForm({ onAnalyze, onGenerate, isLoading, mode }: ResumeFormProps) {
+  const [activeTab, setActiveTab] = useState("text");
+  const { toast } = useToast();
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -62,6 +70,38 @@ export function ResumeForm({ onAnalyze, onGenerate, isLoading, mode }: ResumeFor
       jobDescription: "",
     },
   });
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.type === "application/pdf") {
+        form.setValue("resumeFile", file);
+        const arrayBuffer = await file.arrayBuffer();
+        try {
+          const data = await pdf(Buffer.from(arrayBuffer));
+          form.setValue("resumeText", data.text);
+          form.clearErrors("resumeText");
+        } catch (error) {
+          console.error("Failed to parse PDF", error);
+          toast({
+            variant: "destructive",
+            title: "PDF Parsing Error",
+            description: "Could not extract text from the PDF. Please check the file or paste the text manually.",
+          });
+          form.setValue("resumeText", "");
+        }
+      } else {
+        toast({
+          variant: "destructive",
+          title: "Invalid File Type",
+          description: "Please upload a PDF file.",
+        });
+        form.setValue("resumeFile", undefined);
+        form.setValue("resumeText", "");
+      }
+    }
+  };
+
 
   const onSubmit = (data: FormValues) => {
     if (mode === 'analyze' && onAnalyze) {
@@ -89,23 +129,70 @@ export function ResumeForm({ onAnalyze, onGenerate, isLoading, mode }: ResumeFor
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
             <div className="grid md:grid-cols-2 gap-6">
-              <FormField
-                control={form.control}
-                name="resumeText"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-lg font-semibold">Your Information / Resume</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder={resumePlaceholder}
-                        className="h-96 resize-none font-code text-xs"
-                        {...field}
+              <div className="space-y-2">
+                <FormLabel className="text-lg font-semibold">Your Information / Resume</FormLabel>
+                 <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+                  <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="text">
+                      <FileTextIcon className="mr-2" />
+                      Paste Text
+                    </TabsTrigger>
+                    <TabsTrigger value="pdf">
+                      <Upload className="mr-2" />
+                      Upload PDF
+                    </TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="text">
+                     <FormField
+                      control={form.control}
+                      name="resumeText"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormControl>
+                            <Textarea
+                              placeholder={resumePlaceholder}
+                              className="h-80 resize-none font-code text-xs"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </TabsContent>
+                  <TabsContent value="pdf">
+                    <div className="h-80 flex flex-col items-center justify-center gap-4 rounded-md border border-dashed">
+                       <FormField
+                        control={form.control}
+                        name="resumeFile"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormControl>
+                              <div className="flex flex-col items-center justify-center gap-2">
+                                <Upload className="h-10 w-10 text-muted-foreground" />
+                                <Label htmlFor="resume-file-upload" className="text-primary hover:underline cursor-pointer">
+                                  {form.getValues("resumeFile") ? "Change file" : "Choose a PDF file"}
+                                </Label>
+                                <Input 
+                                  id="resume-file-upload"
+                                  type="file" 
+                                  accept=".pdf"
+                                  className="hidden"
+                                  onChange={handleFileChange}
+                                />
+                                {form.watch("resumeFile") && (
+                                  <p className="text-sm text-muted-foreground">{form.getValues("resumeFile")?.name}</p>
+                                )}
+                              </div>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
                       />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                    </div>
+                  </TabsContent>
+                </Tabs>
+              </div>
               <FormField
                 control={form.control}
                 name="jobDescription"
