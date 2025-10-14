@@ -34,6 +34,11 @@ const nextConfig: NextConfig = {
     // Exclude pdf-parse from server-side bundle
     if (isServer) {
       config.externals.push('pdf-parse');
+    } else {
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        fs: false,
+      };
     }
     return config;
   }
