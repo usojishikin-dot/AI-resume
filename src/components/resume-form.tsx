@@ -13,7 +13,10 @@ import { Input } from "./ui/input";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "./ui/label";
-import { getPdfText } from "@/app/actions";
+import * as pdfjsLib from 'pdfjs-dist';
+
+// Required for pdfjs-dist to work
+pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.mjs`;
 
 
 const formSchema = z.object({
@@ -79,10 +82,18 @@ export function ResumeForm({ onAnalyze, onGenerate, isLoading, mode }: ResumeFor
       if (file.type === "application/pdf") {
         form.setValue("resumeFile", file);
         const arrayBuffer = await file.arrayBuffer();
-        const buffer = Buffer.from(arrayBuffer);
+        
         try {
-          const { text } = await getPdfText(buffer);
-          form.setValue("resumeText", text);
+          const loadingTask = pdfjsLib.getDocument(arrayBuffer);
+          const pdf = await loadingTask.promise;
+          let fullText = '';
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const textContent = await page.getTextContent();
+            const pageText = textContent.items.map(item => (item as any).str).join(' ');
+            fullText += pageText + '\n';
+          }
+          form.setValue("resumeText", fullText);
           form.clearErrors("resumeText");
         } catch (error) {
           console.error("Failed to parse PDF", error);
@@ -168,7 +179,7 @@ export function ResumeForm({ onAnalyze, onGenerate, isLoading, mode }: ResumeFor
                        <FormField
                         control={form.control}
                         name="resumeFile"
-                        render={({ field }) => (
+                        render={() => (
                           <FormItem>
                             <FormControl>
                               <div className="flex flex-col items-center justify-center gap-2">
