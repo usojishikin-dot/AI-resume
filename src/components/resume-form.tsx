@@ -11,10 +11,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { Input } from "./ui/input";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "./ui/label";
-import * as pdfjsLib from 'pdfjs-dist';
 
 const formSchema = z.object({
   resumeText: z.string().min(50, { message: "Your information must be at least 50 characters." }),
@@ -66,11 +65,6 @@ export function ResumeForm({ onAnalyze, onGenerate, isLoading, mode }: ResumeFor
   const [activeTab, setActiveTab] = useState("text");
   const { toast } = useToast();
   
-  useEffect(() => {
-    // Required for pdfjs-dist to work. This should only run on the client.
-    pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.mjs`;
-  }, []);
-
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -87,6 +81,9 @@ export function ResumeForm({ onAnalyze, onGenerate, isLoading, mode }: ResumeFor
         const arrayBuffer = await file.arrayBuffer();
         
         try {
+          const pdfjsLib = await import('pdfjs-dist');
+          pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.mjs`;
+
           const loadingTask = pdfjsLib.getDocument(arrayBuffer);
           const pdf = await loadingTask.promise;
           let fullText = '';
