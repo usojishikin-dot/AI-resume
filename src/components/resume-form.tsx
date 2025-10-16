@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -93,8 +94,7 @@ export function ResumeForm({ onAnalyze, onGenerate, isLoading, mode }: ResumeFor
             const pageText = textContent.items.map(item => (item as any).str).join(' ');
             fullText += pageText + '\n';
           }
-          form.setValue("resumeText", fullText);
-          form.clearErrors("resumeText");
+          form.setValue("resumeText", fullText, { shouldValidate: true });
         } catch (error) {
           console.error("Failed to parse PDF", error);
           toast({
