@@ -1,7 +1,8 @@
+
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowLeft, CheckCircle, FileText, Lightbulb, ListChecks, RefreshCw, Search, Sparkles, Star, XCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle, FileText, Lightbulb, ListChecks, RefreshCw, XCircle } from "lucide-react";
 import type { AnalysisResults } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { ScrollArea } from "./ui/scroll-area";
+import { ScoreOrb } from "./score-orb";
 
 interface AnalysisResultsDisplayProps {
   analysis: Partial<AnalysisResults>;
@@ -22,163 +24,94 @@ const cardVariants = {
   visible: { opacity: 1, y: 0 },
 };
 
-const ScoreCircle = ({ score }: { score: number }) => {
-  const radius = 50;
-  const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (score / 100) * circumference;
-
-  let colorClass = "text-destructive";
-  if (score >= 80) {
-    colorClass = "text-green-500";
-  } else if (score >= 60) {
-    colorClass = "text-yellow-500";
-  }
-
-  return (
-    <div className="relative flex items-center justify-center w-40 h-40">
-      <svg className="w-full h-full transform -rotate-90">
-        <circle
-          className="text-secondary"
-          strokeWidth="10"
-          stroke="currentColor"
-          fill="transparent"
-          r={radius}
-          cx="50%"
-          cy="50%"
-        />
-        <circle
-          className={colorClass}
-          strokeWidth="10"
-          strokeDasharray={circumference}
-          strokeDashoffset={offset}
-          strokeLinecap="round"
-          stroke="currentColor"
-          fill="transparent"
-          r={radius}
-          cx="50%"
-          cy="50%"
-          style={{ transition: 'stroke-dashoffset 0.8s ease-out' }}
-        />
-      </svg>
-      <span className={`absolute text-4xl font-bold font-headline ${colorClass}`}>
-        {score}
-      </span>
-    </div>
-  );
-};
-
 export function AnalysisResultsDisplay({ analysis, originalResume, onReset, mode }: AnalysisResultsDisplayProps) {
+  const isAnalyzeMode = mode === 'analyze';
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-bold font-headline">
-            {mode === 'analyze' ? 'Analysis Complete' : 'Generation Complete'}
+          <h1 className="text-3xl md:text-4xl font-bold font-headline">
+            {isAnalyzeMode ? 'Analysis Complete' : 'Generation Complete'}
           </h1>
-          <p className="text-muted-foreground">
-            {mode === 'analyze' 
+          <p className="text-muted-foreground text-lg">
+            {isAnalyzeMode
               ? "Here's your AI-powered resume breakdown."
-              : "Here's your newly generated resume."}
+              : "Your new, tailored resume is ready."}
           </p>
         </div>
-        <Button onClick={onReset} variant="outline">
+        <Button onClick={onReset} variant="outline" size="lg">
           <ArrowLeft className="mr-2" /> Start Over
         </Button>
       </div>
 
-      {mode === 'generate' && (
-        <>
-          <motion.div
-            className="grid grid-cols-1 gap-6"
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
+        {/* Central Orb */}
+        <motion.div 
+          className="lg:col-span-1 flex items-center justify-center"
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.7, ease: "easeOut" }}
+        >
+          {analysis.resumeMatchScore !== undefined ? (
+            <ScoreOrb score={analysis.resumeMatchScore} />
+          ) : (
+            <div className="flex items-center justify-center w-48 h-48 md:w-64 md:h-64 rounded-full bg-secondary">
+              <Lightbulb className="w-16 h-16 text-primary"/>
+            </div>
+          )}
+        </motion.div>
+        
+        {/* Text areas for Generate mode */}
+        {mode === 'generate' && (
+          <motion.div 
+            className="lg:col-span-2 grid md:grid-cols-2 gap-6"
             initial="hidden"
             animate="visible"
             transition={{ staggerChildren: 0.1 }}
           >
             <motion.div variants={cardVariants}>
-              <Card className="h-full">
-                <CardHeader className="flex-row items-center gap-4">
-                  <Lightbulb className="w-8 h-8 text-primary" />
-                  <div>
-                    <CardTitle className="font-headline">AI Professional Summary</CardTitle>
-                    <CardDescription>A concise, impactful summary for your new resume.</CardDescription>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-base italic bg-secondary p-4 rounded-md">{analysis.professionalSummary}</p>
-                </CardContent>
-              </Card>
+              <h3 className="font-semibold mb-2 text-lg">Original Information</h3>
+              <Textarea value={originalResume} readOnly className="h-96 font-code text-xs" />
+            </motion.div>
+            <motion.div variants={cardVariants}>
+              <h3 className="font-semibold mb-2 flex items-center gap-2 text-primary text-lg">
+                <RefreshCw className="w-5 h-5" /> Generated Resume
+              </h3>
+              <Textarea value={analysis.rewrittenResume} readOnly className="h-96 font-code text-xs bg-secondary border-primary" />
             </motion.div>
           </motion.div>
+        )}
+      </div>
 
-          <motion.div initial="hidden" animate="visible" transition={{ delay: 0.3 }}>
-            <Card>
+      {/* Cards Section */}
+      <motion.div
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+        initial="hidden"
+        animate="visible"
+        transition={{ staggerChildren: 0.1, delay: 0.2 }}
+      >
+        {/* ATS Report Card */}
+        {isAnalyzeMode && analysis.atsCompatibilityReport !== undefined && (
+          <motion.div variants={cardVariants}>
+            <Card className="h-full">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 font-headline">
-                  <RefreshCw className="w-6 h-6 text-primary" />
-                  AI-Generated Resume for Job
-                </CardTitle>
-                <CardDescription>A new version of your resume, tailored for the job description.</CardDescription>
+                <CardTitle className="font-headline text-xl">ATS Report</CardTitle>
+                <CardDescription>Compatibility analysis</CardDescription>
               </CardHeader>
-              <CardContent className="grid md:grid-cols-2 gap-6">
-                <div>
-                  <h3 className="font-semibold mb-2">Original Information</h3>
-                  <Textarea value={originalResume} readOnly className="h-96 font-code text-xs" />
-                </div>
-                <div>
-                  <h3 className="font-semibold mb-2 flex items-center gap-2 text-primary">
-                    <Sparkles className="w-4 h-4" /> Generated Resume (Optimized)
-                  </h3>
-                  <Textarea value={analysis.rewrittenResume} readOnly className="h-96 font-code text-xs bg-secondary border-primary" />
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-        </>
-      )}
-
-      {mode === 'analyze' && (
-        <>
-           <motion.div
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-            initial="hidden"
-            animate="visible"
-            transition={{ staggerChildren: 0.1 }}
-          >
-            <motion.div variants={cardVariants} className="lg:col-span-1">
-              <Card className="h-full flex flex-col">
-                <CardHeader className="flex-row items-center gap-4">
-                  <Star className="w-8 h-8 text-primary" />
-                  <div>
-                    <CardTitle className="font-headline">Resume Match Score</CardTitle>
-                    <CardDescription>How well you match the job.</CardDescription>
-                  </div>
-                </CardHeader>
-                <CardContent className="flex-grow flex items-center justify-center">
-                  {analysis.resumeMatchScore !== undefined && <ScoreCircle score={analysis.resumeMatchScore} />}
-                </CardContent>
-              </Card>
-            </motion.div>
-
-            <motion.div variants={cardVariants} className="lg:col-span-2">
-              <Card className="h-full">
-                <CardHeader className="flex-row items-center gap-4">
-                    <FileText className="w-8 h-8 text-primary" />
-                    <div>
-                      <CardTitle className="font-headline">ATS Compatibility</CardTitle>
-                      <CardDescription>How an Applicant Tracking System sees your resume.</CardDescription>
-                    </div>
-                </CardHeader>
-                <CardContent>
-                  <Accordion type="single" collapsible className="w-full">
+              <CardContent>
+                <p className="text-5xl font-bold text-primary mb-2">{analysis.resumeMatchScore}%</p>
+                <p className="text-sm text-muted-foreground font-medium">ATS Score</p>
+                 <Accordion type="single" collapsible className="w-full mt-4">
                     <AccordionItem value="report">
-                      <AccordionTrigger>View Full ATS Report</AccordionTrigger>
+                      <AccordionTrigger>View Full Report</AccordionTrigger>
                       <AccordionContent>
-                        <ScrollArea className="h-48">
+                        <ScrollArea className="h-32">
                           <p className="text-sm whitespace-pre-wrap p-1">{analysis.atsCompatibilityReport}</p>
                         </ScrollArea>
                       </AccordionContent>
                     </AccordionItem>
-                    <AccordionItem value="issues">
+                     <AccordionItem value="issues">
                       <AccordionTrigger>Structural Issues</AccordionTrigger>
                       <AccordionContent>
                         {analysis.structureIssues && analysis.structureIssues.length > 0 ? (
@@ -199,41 +132,53 @@ export function AnalysisResultsDisplay({ analysis, originalResume, onReset, mode
                       </AccordionContent>
                     </AccordionItem>
                   </Accordion>
-                </CardContent>
-              </Card>
-            </motion.div>
+              </CardContent>
+            </Card>
           </motion.div>
-          <motion.div
-            initial="hidden"
-            animate="visible"
-            transition={{ delay: 0.2 }}
-            >
-              <Card className="h-full">
-                <CardHeader className="flex-row items-center gap-4">
-                    <ListChecks className="w-8 h-8 text-primary" />
-                    <div>
-                      <CardTitle className="font-headline">Missing Keywords</CardTitle>
-                      <CardDescription>Keywords from the job description.</CardDescription>
-                    </div>
-                </CardHeader>
-                <CardContent>
-                  {analysis.missingKeywords && analysis.missingKeywords.length > 0 ? (
-                    <div className="flex flex-wrap gap-2">
-                      {analysis.missingKeywords.map((keyword) => (
-                        <Badge key={keyword} variant="secondary">{keyword}</Badge>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-sm text-muted-foreground flex items-center gap-2">
-                      <CheckCircle className="w-4 h-4 text-green-500" />
-                      No missing keywords found. Great job!
-                    </p>
-                  )}
-                </CardContent>
-              </Card>
+        )}
+
+        {/* Missing Keywords Card */}
+        {isAnalyzeMode && analysis.missingKeywords !== undefined && (
+          <motion.div variants={cardVariants}>
+            <Card className="h-full">
+              <CardHeader>
+                <CardTitle className="font-headline text-xl">Missing Keywords</CardTitle>
+                <CardDescription>From the job description</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {analysis.missingKeywords && analysis.missingKeywords.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {analysis.missingKeywords.map((keyword) => (
+                      <Badge key={keyword} variant="secondary">{keyword}</Badge>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground flex items-center gap-2">
+                    <CheckCircle className="w-4 h-4 text-green-500" />
+                    No missing keywords found. Great job!
+                  </p>
+                )}
+              </CardContent>
+            </Card>
           </motion.div>
-        </>
-      )}
+        )}
+
+        {/* Summary Card */}
+        {analysis.professionalSummary !== undefined && (
+          <motion.div variants={cardVariants}>
+            <Card className="h-full">
+              <CardHeader>
+                <CardTitle className="font-headline text-xl">AI Summary</CardTitle>
+                <CardDescription>A summary for your resume</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p className="text-base italic bg-secondary p-4 rounded-md">{analysis.professionalSummary}</p>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+
+      </motion.div>
     </div>
   );
 }
