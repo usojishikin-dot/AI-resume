@@ -81,6 +81,7 @@ export function ResumeForm({ onAnalyze, onGenerate, isLoading, mode }: ResumeFor
         const arrayBuffer = await file.arrayBuffer();
         
         try {
+          // Dynamically import pdfjs-dist only on the client side
           const pdfjsLib = await import('pdfjs-dist');
           pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.mjs`;
 
