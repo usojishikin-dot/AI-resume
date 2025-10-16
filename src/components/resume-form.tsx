@@ -15,6 +15,7 @@ import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "./ui/label";
 
+
 const formSchema = z.object({
   resumeText: z.string().min(50, { message: "Your information must be at least 50 characters." }),
   jobDescription: z.string().min(50, { message: "Job description must be at least 50 characters." }),
@@ -25,9 +26,8 @@ type FormValues = z.infer<typeof formSchema>;
 
 interface ResumeFormProps {
   onAnalyze?: (resumeText: string, jobDescription: string) => void;
-  onGenerate?: (resumeText: string, jobDescription: string) => void;
   isLoading: boolean;
-  mode: 'analyze' | 'generate';
+  mode: 'analyze';
 }
 
 const resumePlaceholder = `John Doe
@@ -61,7 +61,7 @@ Requirements:
 - Experience with popular React.js workflows (such as Flux or Redux)
 ...`;
 
-export function ResumeForm({ onAnalyze, onGenerate, isLoading, mode }: ResumeFormProps) {
+export function ResumeForm({ onAnalyze, isLoading, mode }: ResumeFormProps) {
   const [activeTab, setActiveTab] = useState("text");
   const { toast } = useToast();
   
@@ -120,8 +120,6 @@ export function ResumeForm({ onAnalyze, onGenerate, isLoading, mode }: ResumeFor
   const onSubmit = (data: FormValues) => {
     if (mode === 'analyze' && onAnalyze) {
       onAnalyze(data.resumeText, data.jobDescription);
-    } else if (mode === 'generate' && onGenerate) {
-      onGenerate(data.resumeText, data.jobDescription);
     }
   };
 

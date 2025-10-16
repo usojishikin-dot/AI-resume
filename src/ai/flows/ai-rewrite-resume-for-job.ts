@@ -11,9 +11,10 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const AIRewriteResumeForJobInputSchema = z.object({
-  resumeText: z
-    .string()
-    .describe('The text content of the resume to be rewritten.'),
+  personalDetails: z.string().describe("The user's personal details (e.g., name, contact info)."),
+  workExperience: z.string().describe("The user's work experience, including job titles, companies, and responsibilities."),
+  education: z.string().describe("The user's educational background."),
+  skills: z.string().describe("A list of the user's skills."),
   jobDescription: z.string().describe('The job description to tailor the resume to.'),
 });
 export type AIRewriteResumeForJobInput = z.infer<typeof AIRewriteResumeForJobInputSchema>;
@@ -32,14 +33,17 @@ const prompt = ai.definePrompt({
   name: 'aiRewriteResumeForJobPrompt',
   input: {schema: AIRewriteResumeForJobInputSchema},
   output: {schema: AIRewriteResumeForJobOutputSchema},
-  prompt: `You are an expert resume writer. Your task is to generate a new, well-structured resume for a user based on the information they provide and a specific job description.
+  prompt: `You are an expert resume writer. Your task is to generate a new, well-structured resume for a user based on the structured information they provide and a specific job description.
 
 You will use the provided user information to create a comprehensive resume. Pay close attention to the skills, experience, and keywords in the job description to ensure the generated resume is highly tailored and optimized for Applicant Tracking Systems (ATS).
 
-The output should be a complete resume, including a professional summary, work experience, skills, and any other relevant sections.
+The output should be a complete resume in plain text format, including a professional summary, work experience, skills, and education sections.
 
 User Information:
-{{{resumeText}}}
+Personal Details: {{{personalDetails}}}
+Work Experience: {{{workExperience}}}
+Education: {{{education}}}
+Skills: {{{skills}}}
 
 Job Description:
 {{{jobDescription}}}
