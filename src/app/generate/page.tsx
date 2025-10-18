@@ -23,11 +23,14 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
 const generateFormSchema = z.object({
-  personalDetails: z.string().min(10, { message: "Please enter your name and contact information." }),
+  contactInfo: z.string().min(10, { message: "Please enter your name and contact information." }),
+  professionalSummary: z.string().optional(),
+  skills: z.string().min(10, { message: "Please list some of your skills." }),
   workExperience: z.string().optional(),
   education: z.string().min(10, { message: "Please enter your educational background." }),
-  skills: z.string().min(10, { message: "Please list some of your skills." }),
-  projectsAndCertifications: z.string().optional(),
+  certifications: z.string().optional(),
+  projects: z.string().optional(),
+  additionalInfo: z.string().optional(),
   jobDescription: z.string().min(50, { message: "Job description must be at least 50 characters." }),
 });
 
@@ -42,11 +45,14 @@ export default function GeneratePage() {
   const form = useForm<GenerateFormValues>({
     resolver: zodResolver(generateFormSchema),
     defaultValues: {
-      personalDetails: "",
+      contactInfo: "",
+      professionalSummary: "",
+      skills: "",
       workExperience: "",
       education: "",
-      skills: "",
-      projectsAndCertifications: "",
+      certifications: "",
+      projects: "",
+      additionalInfo: "",
       jobDescription: "",
     },
   });
@@ -54,17 +60,28 @@ export default function GeneratePage() {
   const handleGenerate = async (data: GenerateFormValues) => {
     setIsLoading(true);
     const combinedInfo = `
-      Personal Details: ${data.personalDetails}\n
+      Contact Info: ${data.contactInfo}\n
+      Professional Summary: ${data.professionalSummary}\n
+      Skills: ${data.skills}\n
       Work Experience: ${data.workExperience}\n
       Education: ${data.education}\n
-      Skills: ${data.skills}\n
-      Projects & Certifications: ${data.projectsAndCertifications}
+      Certifications: ${data.certifications}\n
+      Projects: ${data.projects}\n
+      Additional Info: ${data.additionalInfo}\n
     `;
     setOriginalResume(combinedInfo);
 
     try {
+      const resumeTextForSummary = `
+        ${data.professionalSummary}\n
+        ${data.skills}\n
+        ${data.workExperience}\n
+        ${data.education}\n
+        ${data.projects}
+      `;
+      
       const [summaryResult, rewriteResult] = await Promise.all([
-        generateProfessionalSummary({ resumeText: combinedInfo, jobDescription: data.jobDescription }),
+        generateProfessionalSummary({ resumeText: resumeTextForSummary, jobDescription: data.jobDescription }),
         aiRewriteResumeForJob(data),
       ]);
 
@@ -117,7 +134,7 @@ export default function GeneratePage() {
                   Generate a New Resume
                 </CardTitle>
                 <CardDescription>
-                  Provide your details and a job description to create a tailored resume.
+                  Provide your details and a job description to create a tailored resume. Only required fields are marked with an asterisk (*).
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -127,12 +144,29 @@ export default function GeneratePage() {
                       <div className="space-y-6">
                         <FormField
                           control={form.control}
-                          name="personalDetails"
+                          name="contactInfo"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel className="text-lg font-semibold">Personal Details</FormLabel>
+                              <FormLabel className="text-lg font-semibold">Contact Info *</FormLabel>
                               <FormControl>
-                                <Input placeholder="John Doe, john.doe@email.com, (123) 456-7890" {...field} />
+                                <Textarea placeholder="John Doe, San Francisco, CA, (123) 456-7890, john.doe@email.com, linkedin.com/in/johndoe" {...field} className="h-24" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                         <FormField
+                          control={form.control}
+                          name="professionalSummary"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-lg font-semibold">Professional Summary (Optional)</FormLabel>
+                              <FormControl>
+                                <Textarea
+                                  placeholder="Or let the AI generate one for you..."
+                                  className="h-24 resize-none"
+                                  {...field}
+                                />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -143,11 +177,11 @@ export default function GeneratePage() {
                           name="skills"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel className="text-lg font-semibold">Skills</FormLabel>
+                              <FormLabel className="text-lg font-semibold">Skills *</FormLabel>
                               <FormControl>
                                 <Textarea
                                   placeholder="JavaScript, React, Node.js, Python, AWS, Docker..."
-                                  className="h-32 resize-none"
+                                  className="h-24 resize-none"
                                   {...field}
                                 />
                               </FormControl>
@@ -155,25 +189,6 @@ export default function GeneratePage() {
                             </FormItem>
                           )}
                         />
-                         <FormField
-                          control={form.control}
-                          name="education"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel className="text-lg font-semibold">Education</FormLabel>
-                              <FormControl>
-                                <Textarea
-                                  placeholder="B.S. in Computer Science, University of Technology, 2014-2018"
-                                  className="h-32 resize-none"
-                                  {...field}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      </div>
-                      <div className="space-y-6">
                          <FormField
                           control={form.control}
                           name="workExperience"
@@ -191,16 +206,18 @@ export default function GeneratePage() {
                             </FormItem>
                           )}
                         />
-                        <FormField
+                      </div>
+                      <div className="space-y-6">
+                         <FormField
                           control={form.control}
-                          name="projectsAndCertifications"
+                          name="education"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel className="text-lg font-semibold">Projects & Certifications (Optional)</FormLabel>
+                              <FormLabel className="text-lg font-semibold">Education *</FormLabel>
                               <FormControl>
                                 <Textarea
-                                  placeholder="Project: Personal Portfolio - https://yourportfolio.com\nCertification: AWS Certified Developer"
-                                  className="h-32 resize-none"
+                                  placeholder="B.S. in Computer Science, University of Technology, 2014-2018"
+                                  className="h-24 resize-none"
                                   {...field}
                                 />
                               </FormControl>
@@ -210,14 +227,49 @@ export default function GeneratePage() {
                         />
                          <FormField
                           control={form.control}
-                          name="jobDescription"
+                          name="certifications"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel className="text-lg font-semibold">Target Job Description</FormLabel>
+                              <FormLabel className="text-lg font-semibold">Certifications / Training (Optional)</FormLabel>
                               <FormControl>
                                 <Textarea
-                                  placeholder="Paste the job description here..."
-                                  className="h-32 resize-none"
+                                  placeholder="AWS Certified Developer - Associate"
+                                  className="h-24 resize-none"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="projects"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-lg font-semibold">Projects (Optional)</FormLabel>
+                              <FormControl>
+                                <Textarea
+                                  placeholder="Project: Personal Portfolio - https://yourportfolio.com - A responsive website built with Next.js."
+                                  className="h-24 resize-none"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                         <FormField
+                          control={form.control}
+                          name="additionalInfo"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-lg font-semibold">Additional Information (Optional)</FormLabel>
+                              <FormControl>
+                                <Textarea
+                                  placeholder="Languages: English (Native), Spanish (Conversational)
+Volunteer: Local animal shelter, 2020-2022"
+                                  className="h-24 resize-none"
                                   {...field}
                                 />
                               </FormControl>
@@ -227,6 +279,23 @@ export default function GeneratePage() {
                         />
                       </div>
                     </div>
+                     <FormField
+                        control={form.control}
+                        name="jobDescription"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-lg font-semibold">Target Job Description *</FormLabel>
+                            <FormControl>
+                              <Textarea
+                                placeholder="Paste the job description here..."
+                                className="h-32 resize-none"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
                      <div className="flex justify-center gap-4 pt-4">
                         <Button type="submit" disabled={isLoading} size="lg">
                           {isLoading ? (
@@ -270,4 +339,3 @@ export default function GeneratePage() {
     </main>
   );
 }
-

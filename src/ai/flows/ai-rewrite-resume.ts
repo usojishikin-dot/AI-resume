@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview An AI agent that rewrites a resume based on a job description and existing resume text.
@@ -31,10 +32,21 @@ const prompt = ai.definePrompt({
   output: {schema: AIRewriteResumeOutputSchema},
   prompt: `You are an expert resume writer and career coach. Your task is to rewrite and reformat a user's resume based on a specific job description.
 
-The output must be a complete resume in a clean, readable, plain text format.
+The output must be a complete resume in a clean, readable, plain text format. The resume must follow this exact structure and order:
+1. Header (Contact Info)
+2. Professional Summary
+3. Skills
+4. Professional Experience
+5. Education
+6. Certifications/Training (if provided in original resume)
+7. Projects (if provided in original resume)
+8. Additional Information (if provided in original resume)
+
+Formatting Rules:
 - Use appropriate headings for each section (e.g., "Professional Summary", "Work Experience", "Education", "Skills").
 - Add a blank line between each section for spacing and readability.
 - Use bullet points (e.g., "-") for lists within sections like work experience and skills. Ensure consistent indentation.
+- If a section is not present in the original resume, do not include its heading or any content for it in the output.
 
 When rewriting the work experience, do not just list the user's responsibilities. Instead, rephrase their experience to highlight their achievements. Use strong action verbs and add quantifiable metrics to demonstrate their impact. Even if the user provides a simple description, enrich it with small, measurable outcomes. For example, instead of "Managed a team," you could write "Led a team of 5 to increase quarterly productivity by 15%." Instead of "worked on a website," suggest an outcome like "Reduced page load time by 20% through code optimization" or "Enhanced user engagement by improving site navigation."
 

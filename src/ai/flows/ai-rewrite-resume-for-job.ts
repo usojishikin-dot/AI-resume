@@ -12,11 +12,14 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const AIRewriteResumeForJobInputSchema = z.object({
-  personalDetails: z.string().describe("The user's personal details (e.g., name, contact info)."),
+  contactInfo: z.string().describe("The user's contact information (e.g., name, location, phone, email, portfolio link)."),
+  professionalSummary: z.string().optional().describe("The user's professional summary."),
+  skills: z.string().describe("A list of the user's skills."),
   workExperience: z.string().optional().describe("The user's work experience, including job titles, companies, and responsibilities."),
   education: z.string().describe("The user's educational background."),
-  skills: z.string().describe("A list of the user's skills."),
-  projectsAndCertifications: z.string().optional().describe("Links to projects and a list of certifications."),
+  certifications: z.string().optional().describe("A list of the user's certifications or training."),
+  projects: z.string().optional().describe("Links to or descriptions of the user's projects."),
+  additionalInfo: z.string().optional().describe("Additional information like languages spoken, volunteer experience, or professional memberships."),
   jobDescription: z.string().describe('The job description to tailor the resume to.'),
 });
 export type AIRewriteResumeForJobInput = z.infer<typeof AIRewriteResumeForJobInputSchema>;
@@ -37,24 +40,44 @@ const prompt = ai.definePrompt({
   output: {schema: AIRewriteResumeForJobOutputSchema},
   prompt: `You are an expert resume writer and career coach. Your task is to generate a new, well-structured resume for a user based on the structured information they provide and a specific job description.
 
-The output must be a complete resume in a clean, readable, plain text format.
+The output must be a complete resume in a clean, readable, plain text format. The resume must follow this exact structure and order:
+1. Header (Contact Info)
+2. Professional Summary
+3. Skills
+4. Professional Experience
+5. Education
+6. Certifications/Training (if provided)
+7. Projects (if provided)
+8. Additional Information (if provided)
+
+Formatting Rules:
 - Use appropriate headings for each section (e.g., "Professional Summary", "Work Experience", "Education", "Skills").
 - Add a blank line between each section for spacing and readability.
 - Use bullet points (e.g., "-") for lists within sections like work experience and skills. Ensure consistent indentation.
+- If an optional section is not provided by the user, do not include its heading or any content for it in the output.
 
 When rewriting the work experience, do not just list the user's responsibilities. Instead, rephrase their experience to highlight their achievements. Use strong action verbs and add quantifiable metrics to demonstrate their impact. Even if the user provides a simple description, enrich it with small, measurable outcomes. For example, instead of "Managed a team," you could write "Led a team of 5 to increase quarterly productivity by 15%." Instead of "worked on a website," suggest an outcome like "Reduced page load time by 20% through code optimization" or "Enhanced user engagement by improving site navigation."
 
-You will use the provided user information to create a comprehensive, achievement-oriented resume. Pay close attention to the skills, experience, and keywords in the job description to ensure the generated resume is highly tailored and optimized for Applicant Tracking Systems (ATS).
+If the user does not provide a professional summary, generate one for them based on the other information provided.
 
 User Information:
-Personal Details: {{{personalDetails}}}
+Contact Info: {{{contactInfo}}}
+{{#if professionalSummary}}
+Professional Summary: {{{professionalSummary}}}
+{{/if}}
+Skills: {{{skills}}}
 {{#if workExperience}}
 Work Experience: {{{workExperience}}}
 {{/if}}
 Education: {{{education}}}
-Skills: {{{skills}}}
-{{#if projectsAndCertifications}}
-Projects & Certifications: {{{projectsAndCertifications}}}
+{{#if certifications}}
+Certifications/Training: {{{certifications}}}
+{{/if}}
+{{#if projects}}
+Projects: {{{projects}}}
+{{/if}}
+{{#if additionalInfo}}
+Additional Information: {{{additionalInfo}}}
 {{/if}}
 
 Job Description:
@@ -75,4 +98,3 @@ const aiRewriteResumeForJobFlow = ai.defineFlow(
     return output!;
   }
 );
-
