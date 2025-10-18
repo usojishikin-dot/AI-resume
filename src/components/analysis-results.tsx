@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowLeft, CheckCircle, Lightbulb, RefreshCw, XCircle, Download, HelpCircle } from "lucide-react";
 import type { AnalysisResults } from "@/lib/types";
@@ -12,6 +13,9 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { ScrollArea } from "./ui/scroll-area";
 import { ScoreOrb } from "./score-orb";
 import jsPDF from 'jspdf';
+import { ResumeChat } from "./resume-chat";
+import { aiChatToEditResume } from "@/ai/flows/ai-chat-to-edit-resume";
+import { useToast } from "@/hooks/use-toast";
 
 interface AnalysisResultsDisplayProps {
   analysis: Partial<AnalysisResults>;
@@ -27,12 +31,14 @@ const cardVariants = {
 
 export function AnalysisResultsDisplay({ analysis, originalResume, onReset, mode }: AnalysisResultsDisplayProps) {
   const isAnalyzeMode = mode === 'analyze';
+  const [rewrittenResume, setRewrittenResume] = useState(analysis.rewrittenResume || "");
+  const { toast } = useToast();
 
   const handleDownloadPdf = () => {
-    if (!analysis.rewrittenResume) return;
+    if (!rewrittenResume) return;
 
     const doc = new jsPDF();
-    const resumeText = analysis.rewrittenResume;
+    const resumeText = rewrittenResume;
     
     // Set properties
     doc.setFont('Helvetica');
@@ -45,6 +51,25 @@ export function AnalysisResultsDisplay({ analysis, originalResume, onReset, mode
     
     doc.text(textLines, margin, 20);
     doc.save('resume.pdf');
+  };
+
+  const handleChatSubmit = async (instruction: string): Promise<string | null> => {
+    try {
+      const result = await aiChatToEditResume({
+        resumeText: rewrittenResume,
+        userInstruction: instruction,
+      });
+      setRewrittenResume(result.updatedResume);
+      return "Updated!";
+    } catch (error) {
+      console.error("Chat edit failed:", error);
+      toast({
+        variant: "destructive",
+        title: "Edit Failed",
+        description: "There was an error applying your changes. Please try again.",
+      });
+      return null;
+    }
   };
 
   return (
@@ -64,7 +89,7 @@ export function AnalysisResultsDisplay({ analysis, originalResume, onReset, mode
             <Button onClick={onReset} variant="outline" size="lg">
                 <ArrowLeft className="mr-2" /> Start Over
             </Button>
-            {analysis.rewrittenResume && (
+            {rewrittenResume && (
                 <Button onClick={handleDownloadPdf} size="lg">
                     <Download className="mr-2" /> Download PDF
                 </Button>
@@ -197,35 +222,17 @@ export function AnalysisResultsDisplay({ analysis, originalResume, onReset, mode
                 </AccordionItem>
               </Accordion>
             </motion.div>
-
-            {analysis.rewrittenResume && (
-                 <motion.div 
-                    className="grid md:grid-cols-2 gap-6"
-                    initial="hidden"
-                    animate="visible"
-                    transition={{ staggerChildren: 0.1, delay: 0.2 }}
-                >
-                    <motion.div variants={cardVariants}>
-                    <h3 className="font-semibold mb-2 text-lg">Original Resume</h3>
-                    <Textarea value={originalResume} readOnly className="h-96 font-code text-xs" />
-                    </motion.div>
-                    <motion.div variants={cardVariants}>
-                    <h3 className="font-semibold mb-2 flex items-center gap-2 text-primary text-lg">
-                        <RefreshCw className="w-5 h-5" /> Corrected Resume
-                    </h3>
-                    <Textarea value={analysis.rewrittenResume} readOnly className="h-96 font-code text-xs bg-secondary border-primary" />
-                    </motion.div>
-                </motion.div>
-            )}
         </div>
-      ) : (
-        // Generate mode layout
-        <div className="space-y-8">
+      ) : null}
+
+      {/* Common layout for both modes */}
+      <div className="grid lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2">
           <motion.div 
             className="grid md:grid-cols-2 gap-6"
             initial="hidden"
             animate="visible"
-            transition={{ staggerChildren: 0.1 }}
+            transition={{ staggerChildren: 0.1, delay: 0.2 }}
           >
             <motion.div variants={cardVariants}>
               <h3 className="font-semibold mb-2 text-lg">Original Information</h3>
@@ -233,18 +240,19 @@ export function AnalysisResultsDisplay({ analysis, originalResume, onReset, mode
             </motion.div>
             <motion.div variants={cardVariants}>
               <h3 className="font-semibold mb-2 flex items-center gap-2 text-primary text-lg">
-                <RefreshCw className="w-5 h-5" /> Generated Resume
+                <RefreshCw className="w-5 h-5" /> {isAnalyzeMode ? 'Corrected Resume' : 'Generated Resume'}
               </h3>
-              <Textarea value={analysis.rewrittenResume} readOnly className="h-96 font-code text-xs bg-secondary border-primary" />
+              <Textarea value={rewrittenResume} readOnly className="h-96 font-code text-xs bg-secondary border-primary" />
             </motion.div>
           </motion.div>
 
-          {analysis.professionalSummary !== undefined && (
+          {!isAnalyzeMode && analysis.professionalSummary !== undefined && (
             <motion.div 
               variants={cardVariants}
               initial="hidden"
               animate="visible"
               transition={{ delay: 0.2 }}
+              className="mt-6"
             >
               <Card className="h-full">
                 <CardHeader>
@@ -258,7 +266,16 @@ export function AnalysisResultsDisplay({ analysis, originalResume, onReset, mode
             </motion.div>
           )}
         </div>
-      )}
+        <motion.div 
+          className="lg:col-span-1"
+          variants={cardVariants}
+          initial="hidden"
+          animate="visible"
+          transition={{ delay: 0.4 }}
+        >
+          <ResumeChat onSubmit={handleChatSubmit} />
+        </motion.div>
+      </div>
     </div>
   );
 }
