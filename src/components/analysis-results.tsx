@@ -2,7 +2,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowLeft, CheckCircle, Lightbulb, RefreshCw, XCircle, Download } from "lucide-react";
+import { ArrowLeft, CheckCircle, Lightbulb, RefreshCw, XCircle, Download, HelpCircle } from "lucide-react";
 import type { AnalysisResults } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -163,12 +163,47 @@ export function AnalysisResultsDisplay({ analysis, originalResume, onReset, mode
                 )}
               </motion.div>
             </div>
+
+            <motion.div 
+              variants={cardVariants}
+              initial="hidden"
+              animate="visible"
+              transition={{ delay: 0.3 }}
+            >
+              <Accordion type="single" collapsible className="w-full">
+                <AccordionItem value="criteria">
+                  <AccordionTrigger>
+                    <div className="flex items-center gap-2">
+                      <HelpCircle className="w-5 h-5" />
+                      <span className="font-semibold text-lg">How is the score calculated?</span>
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <div className="prose prose-sm max-w-none text-muted-foreground p-2">
+                      <p>The AI analyzes your resume based on three main criteria:</p>
+                      <ul className="list-disc pl-5 space-y-2 mt-2">
+                        <li>
+                          <strong>Keyword Matching:</strong> The score is heavily influenced by how well the skills and experience on your resume match the keywords in the job description. The "Missing Keywords" section shows you what to add.
+                        </li>
+                        <li>
+                          <strong>ATS Compatibility:</strong> The analysis checks for formatting issues (like tables, columns, or images) that can confuse Applicant Tracking Systems (ATS), which many companies use to filter applications. These are listed under "Structural Issues".
+                        </li>
+                        <li>
+                          <strong>Professional Formatting:</strong> The AI also looks for general readability, consistent formatting, and clear headings, which are important for making a good impression on human recruiters.
+                        </li>
+                      </ul>
+                    </div>
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
+            </motion.div>
+
             {analysis.rewrittenResume && (
                  <motion.div 
                     className="grid md:grid-cols-2 gap-6"
                     initial="hidden"
                     animate="visible"
-                    transition={{ staggerChildren: 0.1 }}
+                    transition={{ staggerChildren: 0.1, delay: 0.2 }}
                 >
                     <motion.div variants={cardVariants}>
                     <h3 className="font-semibold mb-2 text-lg">Original Resume</h3>
