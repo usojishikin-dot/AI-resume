@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, FileTextIcon, Link2, Upload } from "lucide-react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -21,6 +21,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Label } from "@/components/ui/label";
+import { aiScrapeUrl } from "@/ai/flows/ai-scrape-url";
+
 
 const generateFormSchema = z.object({
   contactInfo: z.string().min(10, { message: "Please enter your name and contact information." }),
@@ -32,6 +36,7 @@ const generateFormSchema = z.object({
   projects: z.string().optional(),
   additionalInfo: z.string().optional(),
   jobDescription: z.string().min(50, { message: "Job description must be at least 50 characters." }),
+  jobDescriptionUrl: z.string().optional(),
 });
 
 type GenerateFormValues = z.infer<typeof generateFormSchema>;
@@ -41,6 +46,7 @@ export default function GeneratePage() {
   const [originalResume, setOriginalResume] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+  const [jobDescTab, setJobDescTab] = useState("text");
 
   const form = useForm<GenerateFormValues>({
     resolver: zodResolver(generateFormSchema),
@@ -54,8 +60,76 @@ export default function GeneratePage() {
       projects: "",
       additionalInfo: "",
       jobDescription: "",
+      jobDescriptionUrl: "",
     },
   });
+
+    const handleJobDescFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.type === "application/pdf") {
+        const arrayBuffer = await file.arrayBuffer();
+        try {
+          const pdfjsLib = await import('pdfjs-dist');
+          pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.mjs`;
+
+          const loadingTask = pdfjsLib.getDocument(arrayBuffer);
+          const pdf = await loadingTask.promise;
+          let fullText = '';
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const textContent = await page.getTextContent();
+            const pageText = textContent.items.map(item => (item as any).str).join(' ');
+            fullText += pageText + '\n';
+          }
+          form.setValue("jobDescription", fullText, { shouldValidate: true });
+          setJobDescTab("text");
+        } catch (error) {
+          console.error("Failed to parse PDF", error);
+          toast({
+            variant: "destructive",
+            title: "PDF Parsing Error",
+            description: "Could not extract text from the PDF. Please check the file or paste the text manually.",
+          });
+        }
+      } else {
+        toast({
+          variant: "destructive",
+          title: "Invalid File Type",
+          description: "Please upload a PDF file.",
+        });
+      }
+    }
+  };
+
+  const handleFetchFromUrl = async () => {
+    const url = form.getValues("jobDescriptionUrl");
+    if (!url || !url.startsWith("http")) {
+      toast({
+        variant: "destructive",
+        title: "Invalid URL",
+        description: "Please enter a valid URL.",
+      });
+      return;
+    }
+    setIsLoading(true);
+    try {
+      const result = await aiScrapeUrl({ url });
+      form.setValue("jobDescription", result.jobDescription, { shouldValidate: true });
+      setJobDescTab("text");
+    } catch (error) {
+      console.error("URL Scraping failed:", error);
+      toast({
+        variant: "destructive",
+        title: "Scraping Failed",
+        description:
+          "Could not fetch the job description from the URL. Please paste it manually.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
 
   const handleGenerate = async (data: GenerateFormValues) => {
     setIsLoading(true);
@@ -279,23 +353,70 @@ Volunteer: Local animal shelter, 2020-2022"
                         />
                       </div>
                     </div>
-                     <FormField
-                        control={form.control}
-                        name="jobDescription"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-lg font-semibold">Target Job Description *</FormLabel>
-                            <FormControl>
-                              <Textarea
-                                placeholder="Paste the job description here..."
-                                className="h-32 resize-none"
-                                {...field}
+                     <div>
+                        <FormLabel className="text-lg font-semibold">Target Job Description *</FormLabel>
+                        <Tabs value={jobDescTab} onValueChange={setJobDescTab} className="w-full mt-2">
+                          <TabsList className="grid w-full grid-cols-3">
+                            <TabsTrigger value="text"><FileTextIcon className="mr-2" />Paste Text</TabsTrigger>
+                            <TabsTrigger value="pdf"><Upload className="mr-2" />Upload PDF</TabsTrigger>
+                            <TabsTrigger value="url"><Link2 className="mr-2" />From Link</TabsTrigger>
+                          </TabsList>
+                          <TabsContent value="text">
+                            <FormField
+                              control={form.control}
+                              name="jobDescription"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormControl>
+                                    <Textarea
+                                      placeholder="Paste the job description here..."
+                                      className="h-32 resize-none"
+                                      {...field}
+                                    />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                          </TabsContent>
+                          <TabsContent value="pdf">
+                            <div className="h-32 flex flex-col items-center justify-center gap-4 rounded-md border border-dashed">
+                              <Upload className="h-10 w-10 text-muted-foreground" />
+                              <Label htmlFor="jd-file-upload" className="text-primary hover:underline cursor-pointer">
+                                Choose a PDF file
+                              </Label>
+                              <Input
+                                id="jd-file-upload"
+                                type="file"
+                                accept=".pdf"
+                                className="hidden"
+                                onChange={handleJobDescFileChange}
                               />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                            </div>
+                          </TabsContent>
+                          <TabsContent value="url">
+                            <div className="h-32 flex flex-col items-center justify-center gap-4 rounded-md border border-dashed">
+                              <FormField
+                                control={form.control}
+                                name="jobDescriptionUrl"
+                                render={({ field }) => (
+                                  <FormItem className="w-full max-w-sm">
+                                    <FormControl>
+                                      <div className="flex w-full items-center space-x-2">
+                                        <Input type="url" placeholder="https://example.com/job-posting" {...field} />
+                                        <Button type="button" onClick={handleFetchFromUrl} disabled={isLoading}>
+                                          {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Fetch"}
+                                        </Button>
+                                      </div>
+                                    </FormControl>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+                            </div>
+                          </TabsContent>
+                        </Tabs>
+                      </div>
                      <div className="flex justify-center gap-4 pt-4">
                         <Button type="submit" disabled={isLoading} size="lg">
                           {isLoading ? (

@@ -68,7 +68,7 @@ export default function AnalyzePage() {
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.5 }}
           >
-            <ResumeForm onAnalyze={handleAnalyze} isLoading={isLoading} mode="analyze" />
+            <ResumeForm onAnalyze={handleAnalyze} isLoading={isLoading} setIsLoading={setIsLoading} mode="analyze" />
           </motion.div>
         ) : (
           <motion.div

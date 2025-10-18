@@ -4,7 +4,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Loader2, Sparkles, Search, Upload, FileText as FileTextIcon } from "lucide-react";
+import { Loader2, Sparkles, Search, Upload, FileText as FileTextIcon, Link2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,12 +14,14 @@ import { Input } from "./ui/input";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "./ui/label";
+import { aiScrapeUrl } from "@/ai/flows/ai-scrape-url";
 
 
 const formSchema = z.object({
   resumeText: z.string().min(50, { message: "Your information must be at least 50 characters." }),
   jobDescription: z.string().min(50, { message: "Job description must be at least 50 characters." }),
   resumeFile: z.instanceof(File).optional(),
+  jobDescriptionUrl: z.string().optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -27,6 +29,7 @@ type FormValues = z.infer<typeof formSchema>;
 interface ResumeFormProps {
   onAnalyze?: (resumeText: string, jobDescription: string) => void;
   isLoading: boolean;
+  setIsLoading: (isLoading: boolean) => void;
   mode: 'analyze';
 }
 
@@ -61,8 +64,9 @@ Requirements:
 - Experience with popular React.js workflows (such as Flux or Redux)
 ...`;
 
-export function ResumeForm({ onAnalyze, isLoading, mode }: ResumeFormProps) {
-  const [activeTab, setActiveTab] = useState("text");
+export function ResumeForm({ onAnalyze, isLoading, setIsLoading, mode }: ResumeFormProps) {
+  const [resumeTab, setResumeTab] = useState("text");
+  const [jobDescTab, setJobDescTab] = useState("text");
   const { toast } = useToast();
   
   const form = useForm<FormValues>({
@@ -70,14 +74,15 @@ export function ResumeForm({ onAnalyze, isLoading, mode }: ResumeFormProps) {
     defaultValues: {
       resumeText: "",
       jobDescription: "",
+      jobDescriptionUrl: "",
     },
   });
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>, field: "resume" | "jobDescription") => {
     const file = e.target.files?.[0];
     if (file) {
       if (file.type === "application/pdf") {
-        form.setValue("resumeFile", file);
+        if(field === "resume") form.setValue("resumeFile", file);
         const arrayBuffer = await file.arrayBuffer();
         
         try {
@@ -94,7 +99,13 @@ export function ResumeForm({ onAnalyze, isLoading, mode }: ResumeFormProps) {
             const pageText = textContent.items.map(item => (item as any).str).join(' ');
             fullText += pageText + '\n';
           }
-          form.setValue("resumeText", fullText, { shouldValidate: true });
+          if (field === "resume") {
+            form.setValue("resumeText", fullText, { shouldValidate: true });
+            setResumeTab("text");
+          } else {
+            form.setValue("jobDescription", fullText, { shouldValidate: true });
+            setJobDescTab("text");
+          }
         } catch (error) {
           console.error("Failed to parse PDF", error);
           toast({
@@ -102,7 +113,7 @@ export function ResumeForm({ onAnalyze, isLoading, mode }: ResumeFormProps) {
             title: "PDF Parsing Error",
             description: "Could not extract text from the PDF. Please check the file or paste the text manually.",
           });
-          form.setValue("resumeText", "");
+          if (field === "resume") form.setValue("resumeText", "");
         }
       } else {
         toast({
@@ -110,9 +121,37 @@ export function ResumeForm({ onAnalyze, isLoading, mode }: ResumeFormProps) {
           title: "Invalid File Type",
           description: "Please upload a PDF file.",
         });
-        form.setValue("resumeFile", undefined);
-        form.setValue("resumeText", "");
+        if(field === "resume") form.setValue("resumeFile", undefined);
+        if (field === "resume") form.setValue("resumeText", "");
       }
+    }
+  };
+
+  const handleFetchFromUrl = async () => {
+    const url = form.getValues("jobDescriptionUrl");
+    if (!url || !url.startsWith("http")) {
+      toast({
+        variant: "destructive",
+        title: "Invalid URL",
+        description: "Please enter a valid URL.",
+      });
+      return;
+    }
+    setIsLoading(true);
+    try {
+      const result = await aiScrapeUrl({ url });
+      form.setValue("jobDescription", result.jobDescription, { shouldValidate: true });
+      setJobDescTab("text");
+    } catch (error) {
+      console.error("URL Scraping failed:", error);
+      toast({
+        variant: "destructive",
+        title: "Scraping Failed",
+        description:
+          "Could not fetch the job description from the URL. Please paste it manually.",
+      });
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -143,7 +182,7 @@ export function ResumeForm({ onAnalyze, isLoading, mode }: ResumeFormProps) {
             <div className="grid md:grid-cols-2 gap-6">
               <div className="space-y-2">
                 <FormLabel className="text-lg font-semibold">Your Information / Resume</FormLabel>
-                 <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+                 <Tabs value={resumeTab} onValueChange={setResumeTab} className="w-full">
                   <TabsList className="grid w-full grid-cols-2">
                     <TabsTrigger value="text">
                       <FileTextIcon className="mr-2" />
@@ -190,7 +229,7 @@ export function ResumeForm({ onAnalyze, isLoading, mode }: ResumeFormProps) {
                                   type="file" 
                                   accept=".pdf"
                                   className="hidden"
-                                  onChange={handleFileChange}
+                                  onChange={(e) => handleFileChange(e, "resume")}
                                 />
                                 {form.watch("resumeFile") && (
                                   <p className="text-sm text-muted-foreground">{form.getValues("resumeFile")?.name}</p>
@@ -205,23 +244,70 @@ export function ResumeForm({ onAnalyze, isLoading, mode }: ResumeFormProps) {
                   </TabsContent>
                 </Tabs>
               </div>
-              <FormField
-                control={form.control}
-                name="jobDescription"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-lg font-semibold">Job Description</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder={jobPlaceholder}
-                        className="h-96 resize-none font-code text-xs"
-                        {...field}
+              <div className="space-y-2">
+                <FormLabel className="text-lg font-semibold">Job Description</FormLabel>
+                <Tabs value={jobDescTab} onValueChange={setJobDescTab} className="w-full">
+                  <TabsList className="grid w-full grid-cols-3">
+                    <TabsTrigger value="text"><FileTextIcon className="mr-2" />Paste Text</TabsTrigger>
+                    <TabsTrigger value="pdf"><Upload className="mr-2" />Upload PDF</TabsTrigger>
+                    <TabsTrigger value="url"><Link2 className="mr-2" />From Link</TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="text">
+                    <FormField
+                      control={form.control}
+                      name="jobDescription"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormControl>
+                            <Textarea
+                              placeholder={jobPlaceholder}
+                              className="h-80 resize-none font-code text-xs"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </TabsContent>
+                  <TabsContent value="pdf">
+                    <div className="h-80 flex flex-col items-center justify-center gap-4 rounded-md border border-dashed">
+                      <Upload className="h-10 w-10 text-muted-foreground" />
+                      <Label htmlFor="jd-file-upload" className="text-primary hover:underline cursor-pointer">
+                        Choose a PDF file
+                      </Label>
+                      <Input
+                        id="jd-file-upload"
+                        type="file"
+                        accept=".pdf"
+                        className="hidden"
+                        onChange={(e) => handleFileChange(e, "jobDescription")}
                       />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                    </div>
+                  </TabsContent>
+                  <TabsContent value="url">
+                    <div className="h-80 flex flex-col items-center justify-center gap-4 rounded-md border border-dashed">
+                       <FormField
+                        control={form.control}
+                        name="jobDescriptionUrl"
+                        render={({ field }) => (
+                          <FormItem className="w-full max-w-sm">
+                            <FormControl>
+                               <div className="flex w-full items-center space-x-2">
+                                <Input type="url" placeholder="https://example.com/job-posting" {...field} />
+                                <Button type="button" onClick={handleFetchFromUrl} disabled={isLoading}>
+                                  {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Fetch"}
+                                </Button>
+                              </div>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                  </TabsContent>
+                </Tabs>
+              </div>
             </div>
             <div className="flex justify-center gap-4">
               {isAnalyzeMode ? (
