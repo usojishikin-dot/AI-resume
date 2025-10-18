@@ -38,17 +38,19 @@ const prompt = ai.definePrompt({
   name: 'generateProfessionalSummaryPrompt',
   input: {schema: GenerateProfessionalSummaryInputSchema},
   output: {schema: GenerateProfessionalSummaryOutputSchema},
-  prompt: `You are an AI resume expert specializing in writing professional summaries.
+  prompt: `You are an AI resume expert specializing in crafting impactful professional summaries.
 
-  Based on the provided resume text, generate a concise and compelling professional summary (2-3 lines) that highlights the candidate's key skills and experience.
+Your task is to generate a concise, achievement-oriented professional summary based on the provided resume text. The summary should be a maximum of 3-4 lines.
 
-  If a job description is provided, tailor the summary to match the requirements and keywords of the job.
+Focus on highlighting the candidate's unique value, key accomplishments, and specific tools or technologies they have experience with. Use strong, active language.
 
-  Resume Text: {{{resumeText}}}
+If a job description is provided, ensure the summary is tailored to align with the key requirements and keywords of the role.
 
-  Job Description (optional): {{{jobDescription}}}
+Resume Text: {{{resumeText}}}
+Job Description (optional): {{{jobDescription}}}
 
-  Professional Summary:`,
+Generate a professional summary.
+`,
 });
 
 const generateProfessionalSummaryFlow = ai.defineFlow(
