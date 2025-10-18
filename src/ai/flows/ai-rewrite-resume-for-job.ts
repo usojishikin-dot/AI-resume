@@ -36,7 +36,10 @@ const prompt = ai.definePrompt({
   output: {schema: AIRewriteResumeForJobOutputSchema},
   prompt: `You are an expert resume writer and career coach. Your task is to generate a new, well-structured resume for a user based on the structured information they provide and a specific job description.
 
-The output should be a complete resume in plain text format. It must include appropriate headings for each section (e.g., "Professional Summary", "Work Experience", "Education", "Skills"). Use bullet points (e.g., "-") for lists within sections like work experience and skills to ensure clarity and readability.
+The output must be a complete resume in a clean, readable, plain text format.
+- Use appropriate headings for each section (e.g., "Professional Summary", "Work Experience", "Education", "Skills").
+- Add a blank line between each section for spacing and readability.
+- Use bullet points (e.g., "-") for lists within sections like work experience and skills. Ensure consistent indentation.
 
 When rewriting the work experience, do not just list the user's responsibilities. Instead, rephrase their experience to highlight their achievements. Use strong action verbs and, where possible, add quantifiable metrics to demonstrate their impact. For example, instead of "Managed a team," you could write "Led a team of 5 to increase quarterly productivity by 15%."
 
