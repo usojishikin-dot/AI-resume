@@ -4,8 +4,8 @@
  * @fileOverview An AI agent that rewrites a resume based on a job description.
  *
  * - aiRewriteResumeForJob - A function that handles the resume rewriting process.
- * - AIRewriteResumeForJobInput - The input type for the aiRewriteResumeForJob function.
- * - AIRewriteResumeForJobOutput - The return type for the aiRewriteResumeForJob function.
+ * - AIRewriteResumeForJobInput - The input type for the aiRewriteResumeFor-Job function.
+ * - AIRewriteResumeForJobOutput - The return type for the aiRewriteResumeFor-Job function.
  */
 
 import {ai} from '@/ai/genkit';
@@ -16,6 +16,7 @@ const AIRewriteResumeForJobInputSchema = z.object({
   workExperience: z.string().optional().describe("The user's work experience, including job titles, companies, and responsibilities."),
   education: z.string().describe("The user's educational background."),
   skills: z.string().describe("A list of the user's skills."),
+  projectsAndCertifications: z.string().optional().describe("Links to projects and a list of certifications."),
   jobDescription: z.string().describe('The job description to tailor the resume to.'),
 });
 export type AIRewriteResumeForJobInput = z.infer<typeof AIRewriteResumeForJobInputSchema>;
@@ -52,6 +53,9 @@ Work Experience: {{{workExperience}}}
 {{/if}}
 Education: {{{education}}}
 Skills: {{{skills}}}
+{{#if projectsAndCertifications}}
+Projects & Certifications: {{{projectsAndCertifications}}}
+{{/if}}
 
 Job Description:
 {{{jobDescription}}}
@@ -71,3 +75,4 @@ const aiRewriteResumeForJobFlow = ai.defineFlow(
     return output!;
   }
 );
+

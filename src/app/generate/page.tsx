@@ -27,6 +27,7 @@ const generateFormSchema = z.object({
   workExperience: z.string().optional(),
   education: z.string().min(10, { message: "Please enter your educational background." }),
   skills: z.string().min(10, { message: "Please list some of your skills." }),
+  projectsAndCertifications: z.string().optional(),
   jobDescription: z.string().min(50, { message: "Job description must be at least 50 characters." }),
 });
 
@@ -45,6 +46,7 @@ export default function GeneratePage() {
       workExperience: "",
       education: "",
       skills: "",
+      projectsAndCertifications: "",
       jobDescription: "",
     },
   });
@@ -55,7 +57,8 @@ export default function GeneratePage() {
       Personal Details: ${data.personalDetails}\n
       Work Experience: ${data.workExperience}\n
       Education: ${data.education}\n
-      Skills: ${data.skills}
+      Skills: ${data.skills}\n
+      Projects & Certifications: ${data.projectsAndCertifications}
     `;
     setOriginalResume(combinedInfo);
 
@@ -180,7 +183,24 @@ export default function GeneratePage() {
                               <FormControl>
                                 <Textarea
                                   placeholder={`Senior Software Engineer, Tech Corp, 2018-Present\n- Led a team to develop a new microservices architecture.\n- Improved application performance by 30%.\n\nSoftware Engineer, Web Solutions, 2016-2018\n- Developed and maintained client websites.`}
-                                  className="h-64 resize-none"
+                                  className="h-32 resize-none"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="projectsAndCertifications"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-lg font-semibold">Projects & Certifications (Optional)</FormLabel>
+                              <FormControl>
+                                <Textarea
+                                  placeholder="Project: Personal Portfolio - https://yourportfolio.com\nCertification: AWS Certified Developer"
+                                  className="h-32 resize-none"
                                   {...field}
                                 />
                               </FormControl>
@@ -197,7 +217,7 @@ export default function GeneratePage() {
                               <FormControl>
                                 <Textarea
                                   placeholder="Paste the job description here..."
-                                  className="h-64 resize-none"
+                                  className="h-32 resize-none"
                                   {...field}
                                 />
                               </FormControl>
@@ -250,3 +270,4 @@ export default function GeneratePage() {
     </main>
   );
 }
+
