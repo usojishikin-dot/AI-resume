@@ -2,7 +2,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowLeft, CheckCircle, Lightbulb, RefreshCw, XCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle, Lightbulb, RefreshCw, XCircle, Download } from "lucide-react";
 import type { AnalysisResults } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { ScrollArea } from "./ui/scroll-area";
 import { ScoreOrb } from "./score-orb";
+import jsPDF from 'jspdf';
 
 interface AnalysisResultsDisplayProps {
   analysis: Partial<AnalysisResults>;
@@ -27,6 +28,25 @@ const cardVariants = {
 export function AnalysisResultsDisplay({ analysis, originalResume, onReset, mode }: AnalysisResultsDisplayProps) {
   const isAnalyzeMode = mode === 'analyze';
 
+  const handleDownloadPdf = () => {
+    if (!analysis.rewrittenResume) return;
+
+    const doc = new jsPDF();
+    const resumeText = analysis.rewrittenResume;
+    
+    // Set properties
+    doc.setFont('Helvetica');
+    doc.setFontSize(10);
+    
+    // Split text into lines to handle wrapping
+    const margin = 15;
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const textLines = doc.splitTextToSize(resumeText, pageWidth - margin * 2);
+    
+    doc.text(textLines, margin, 20);
+    doc.save('resume.pdf');
+  };
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -40,9 +60,16 @@ export function AnalysisResultsDisplay({ analysis, originalResume, onReset, mode
               : "Your new, tailored resume is ready."}
           </p>
         </div>
-        <Button onClick={onReset} variant="outline" size="lg">
-          <ArrowLeft className="mr-2" /> Start Over
-        </Button>
+        <div className="flex gap-2">
+            <Button onClick={onReset} variant="outline" size="lg">
+                <ArrowLeft className="mr-2" /> Start Over
+            </Button>
+            {analysis.rewrittenResume && (
+                <Button onClick={handleDownloadPdf} size="lg">
+                    <Download className="mr-2" /> Download PDF
+                </Button>
+            )}
+        </div>
       </div>
 
       {isAnalyzeMode ? (
