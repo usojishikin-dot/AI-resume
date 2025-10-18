@@ -4,7 +4,7 @@
  * @fileOverview An AI agent that rewrites a resume based on a job description.
  *
  * - aiRewriteResumeForJob - A function that handles the resume rewriting process.
- * - AIRewriteResumeForJobInput - The input type for the aiRewriteResumeForJob function.
+ * - AIRewriteResumeForJobInput - The input type for the aiRewriteResumeFor-Job function.
  * - AIRewriteResumeForJobOutput - The return type for the aiRewriteResumeForJob function.
  */
 
@@ -36,11 +36,11 @@ const prompt = ai.definePrompt({
   output: {schema: AIRewriteResumeForJobOutputSchema},
   prompt: `You are an expert resume writer and career coach. Your task is to generate a new, well-structured resume for a user based on the structured information they provide and a specific job description.
 
+The output should be a complete resume in plain text format. It must include appropriate headings for each section (e.g., "Professional Summary", "Work Experience", "Education", "Skills"). Use bullet points (e.g., "-") for lists within sections like work experience and skills to ensure clarity and readability.
+
 When rewriting the work experience, do not just list the user's responsibilities. Instead, rephrase their experience to highlight their achievements. Use strong action verbs and, where possible, add quantifiable metrics to demonstrate their impact. For example, instead of "Managed a team," you could write "Led a team of 5 to increase quarterly productivity by 15%."
 
 You will use the provided user information to create a comprehensive, achievement-oriented resume. Pay close attention to the skills, experience, and keywords in the job description to ensure the generated resume is highly tailored and optimized for Applicant Tracking Systems (ATS).
-
-The output should be a complete resume in plain text format, including a professional summary, education, and skills sections. If work experience is provided, include it as well.
 
 User Information:
 Personal Details: {{{personalDetails}}}
