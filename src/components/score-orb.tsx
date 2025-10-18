@@ -5,10 +5,10 @@ import { motion } from "framer-motion";
 
 const ScoreOrb = ({ score }: { score: number }) => {
   let colorFrom, colorTo;
-  if (score >= 80) {
+  if (score >= 75) {
     colorFrom = "#22c55e"; // green-500
     colorTo = "#4ade80";   // green-400
-  } else if (score >= 60) {
+  } else if (score >= 40) {
     colorFrom = "#facc15"; // yellow-400
     colorTo = "#fde047";   // yellow-300
   } else {
