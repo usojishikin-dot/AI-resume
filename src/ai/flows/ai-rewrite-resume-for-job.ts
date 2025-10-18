@@ -4,7 +4,7 @@
  * @fileOverview An AI agent that rewrites a resume based on a job description.
  *
  * - aiRewriteResumeForJob - A function that handles the resume rewriting process.
- * - AIRewriteResumeForJobInput - The input type for the aiRewriteResumeFor-Job function.
+ * - AIRewriteResumeForJobInput - The input type for the aiRewriteResumeForJob function.
  * - AIRewriteResumeForJobOutput - The return type for the aiRewriteResumeForJob function.
  */
 
@@ -41,7 +41,7 @@ The output must be a complete resume in a clean, readable, plain text format.
 - Add a blank line between each section for spacing and readability.
 - Use bullet points (e.g., "-") for lists within sections like work experience and skills. Ensure consistent indentation.
 
-When rewriting the work experience, do not just list the user's responsibilities. Instead, rephrase their experience to highlight their achievements. Use strong action verbs and, where possible, add quantifiable metrics to demonstrate their impact. For example, instead of "Managed a team," you could write "Led a team of 5 to increase quarterly productivity by 15%."
+When rewriting the work experience, do not just list the user's responsibilities. Instead, rephrase their experience to highlight their achievements. Use strong action verbs and add quantifiable metrics to demonstrate their impact. Even if the user provides a simple description, enrich it with small, measurable outcomes. For example, instead of "Managed a team," you could write "Led a team of 5 to increase quarterly productivity by 15%." Instead of "worked on a website," suggest an outcome like "Reduced page load time by 20% through code optimization" or "Enhanced user engagement by improving site navigation."
 
 You will use the provided user information to create a comprehensive, achievement-oriented resume. Pay close attention to the skills, experience, and keywords in the job description to ensure the generated resume is highly tailored and optimized for Applicant Tracking Systems (ATS).
 
