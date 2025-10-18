@@ -41,19 +41,20 @@ const analyzeAtsCompatibilityPrompt = ai.definePrompt({
   output: {schema: AnalyzeAtsCompatibilityOutputSchema},
   prompt: `You are an AI expert in Applicant Tracking Systems (ATS). Your goal is to analyze a resume against a job description and provide feedback on its ATS compatibility.
 
-  Analyze the provided resume text and compare it to the job description. Identify any structural issues that may prevent the resume from being properly parsed by an ATS. Also, determine a resume match score between 0 and 100 and list missing keywords.
+  Analyze the provided resume text and compare it to the job description. Identify any structural or formatting issues that may prevent the resume from being properly parsed by an ATS. Also, determine a resume match score between 0 and 100 and list missing keywords.
 
   Resume Text: {{{resumeText}}}
   Job Description: {{{jobDescription}}}
 
-  Consider the following factors for ATS compatibility:
-  - Use of tables and images
-  - Header and footer information
-  - Columnar formatting
-  - Keyword density
-  - File format (ATS preferred formats)
+  Consider the following factors for ATS compatibility and report on them in the 'structureIssues' output field:
+  - Formatting and Spacing: Check for inconsistent spacing, indentation, or use of special characters that might confuse an ATS.
+  - Use of tables, images, or columns: These can be difficult for an ATS to parse correctly.
+  - Header and footer information: Information in headers/footers may be ignored by some systems.
+  - Keyword density and placement.
+  - File format (though you only have text, you can comment on standard practices).
+  - Font styles and sizes: Unconventional fonts can cause parsing errors.
 
-  Output a detailed report, the resume match score, a list of missing keywords, and a list of potential structural issues.
+  Output a detailed report, the resume match score, a list of missing keywords, and a list of potential structural and formatting issues.
   Ensure that the output is well formatted and easy to understand.
   
   ATS Compatibility Report:
