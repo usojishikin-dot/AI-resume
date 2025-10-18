@@ -12,7 +12,7 @@ import {z} from 'genkit';
 
 const AIRewriteResumeForJobInputSchema = z.object({
   personalDetails: z.string().describe("The user's personal details (e.g., name, contact info)."),
-  workExperience: z.string().describe("The user's work experience, including job titles, companies, and responsibilities."),
+  workExperience: z.string().optional().describe("The user's work experience, including job titles, companies, and responsibilities."),
   education: z.string().describe("The user's educational background."),
   skills: z.string().describe("A list of the user's skills."),
   jobDescription: z.string().describe('The job description to tailor the resume to.'),
@@ -37,11 +37,13 @@ const prompt = ai.definePrompt({
 
 You will use the provided user information to create a comprehensive resume. Pay close attention to the skills, experience, and keywords in the job description to ensure the generated resume is highly tailored and optimized for Applicant Tracking Systems (ATS).
 
-The output should be a complete resume in plain text format, including a professional summary, work experience, skills, and education sections.
+The output should be a complete resume in plain text format, including a professional summary, education, and skills sections. If work experience is provided, include it as well.
 
 User Information:
 Personal Details: {{{personalDetails}}}
+{{#if workExperience}}
 Work Experience: {{{workExperience}}}
+{{/if}}
 Education: {{{education}}}
 Skills: {{{skills}}}
 

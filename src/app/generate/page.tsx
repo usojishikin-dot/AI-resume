@@ -24,7 +24,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 const generateFormSchema = z.object({
   personalDetails: z.string().min(10, { message: "Please enter your name and contact information." }),
-  workExperience: z.string().min(50, { message: "Please describe your work experience." }),
+  workExperience: z.string().optional(),
   education: z.string().min(10, { message: "Please enter your educational background." }),
   skills: z.string().min(10, { message: "Please list some of your skills." }),
   jobDescription: z.string().min(50, { message: "Job description must be at least 50 characters." }),
@@ -176,7 +176,7 @@ export default function GeneratePage() {
                           name="workExperience"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel className="text-lg font-semibold">Work Experience</FormLabel>
+                              <FormLabel className="text-lg font-semibold">Work Experience (Optional)</FormLabel>
                               <FormControl>
                                 <Textarea
                                   placeholder={`Senior Software Engineer, Tech Corp, 2018-Present\n- Led a team to develop a new microservices architecture.\n- Improved application performance by 30%.\n\nSoftware Engineer, Web Solutions, 2016-2018\n- Developed and maintained client websites.`}
