@@ -11,6 +11,7 @@ import { ResumeForm } from "@/components/resume-form";
 import { AnalysisResultsDisplay } from "@/components/analysis-results";
 import { Logo } from "@/components/logo";
 import { analyzeAtsCompatibility } from "@/ai/flows/ai-analyze-ats-compatibility";
+import { aiRewriteResume } from "@/ai/flows/ai-rewrite-resume";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
@@ -24,8 +25,11 @@ export default function AnalyzePage() {
     setIsLoading(true);
     setOriginalResume(resumeText);
     try {
-      const atsResult = await analyzeAtsCompatibility({ resumeText, jobDescription });
-      setAnalysis(atsResult);
+      const [atsResult, rewriteResult] = await Promise.all([
+        analyzeAtsCompatibility({ resumeText, jobDescription }),
+        aiRewriteResume({ resumeText, jobDescription }),
+      ]);
+      setAnalysis({ ...atsResult, ...rewriteResult });
     } catch (error) {
       console.error("Analysis failed:", error);
       toast({

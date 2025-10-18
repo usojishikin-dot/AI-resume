@@ -45,97 +45,116 @@ export function AnalysisResultsDisplay({ analysis, originalResume, onReset, mode
         </Button>
       </div>
 
-      {/* Conditional rendering for different modes */}
       {isAnalyzeMode ? (
-        // Analyze mode layout
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <motion.div 
-            className="lg:col-span-1 flex items-center justify-center"
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.7, ease: "easeOut" }}
-          >
-            {analysis.resumeMatchScore !== undefined ? (
-              <ScoreOrb score={analysis.resumeMatchScore} />
-            ) : (
-              <div className="flex items-center justify-center w-48 h-48 md:w-64 md:h-64 rounded-full bg-secondary">
-                <Lightbulb className="w-16 h-16 text-primary"/>
-              </div>
-            )}
-          </motion.div>
-          <motion.div 
-            className="lg:col-span-2 grid md:grid-cols-2 gap-6"
-            initial="hidden"
-            animate="visible"
-            transition={{ staggerChildren: 0.1 }}
-          >
-            {analysis.atsCompatibilityReport !== undefined && (
-              <motion.div variants={cardVariants} className="md:col-span-2">
-                <Card className="h-full">
-                  <CardHeader>
-                    <CardTitle className="font-headline text-xl">ATS Report</CardTitle>
-                    <CardDescription>Compatibility analysis</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <Accordion type="single" collapsible className="w-full">
-                        <AccordionItem value="report">
-                          <AccordionTrigger>View Full Report</AccordionTrigger>
-                          <AccordionContent>
-                            <ScrollArea className="h-32">
-                              <p className="text-sm whitespace-pre-wrap p-1">{analysis.atsCompatibilityReport}</p>
-                            </ScrollArea>
-                          </AccordionContent>
-                        </AccordionItem>
-                         <AccordionItem value="issues">
-                          <AccordionTrigger>Structural Issues</AccordionTrigger>
-                          <AccordionContent>
-                            {analysis.structureIssues && analysis.structureIssues.length > 0 ? (
-                              <ul className="list-disc pl-5 space-y-1 text-sm">
-                                {analysis.structureIssues.map((issue, index) => (
-                                  <li key={index} className="flex items-start gap-2">
-                                    <XCircle className="w-4 h-4 text-destructive mt-1 shrink-0" />
-                                    <span>{issue}</span>
-                                  </li>
-                                ))}
-                              </ul>
-                            ) : (
-                               <p className="text-sm text-muted-foreground flex items-center gap-2">
-                                <CheckCircle className="w-4 h-4 text-green-500" />
-                                No major structural issues detected.
-                              </p>
-                            )}
-                          </AccordionContent>
-                        </AccordionItem>
-                      </Accordion>
-                  </CardContent>
-                </Card>
+        <div className="space-y-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              <motion.div 
+                className="lg:col-span-1 flex items-center justify-center"
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.7, ease: "easeOut" }}
+              >
+                {analysis.resumeMatchScore !== undefined ? (
+                  <ScoreOrb score={analysis.resumeMatchScore} />
+                ) : (
+                  <div className="flex items-center justify-center w-48 h-48 md:w-64 md:h-64 rounded-full bg-secondary">
+                    <Lightbulb className="w-16 h-16 text-primary"/>
+                  </div>
+                )}
               </motion.div>
-            )}
-            {analysis.missingKeywords !== undefined && (
-              <motion.div variants={cardVariants} className="md:col-span-2">
-                <Card className="h-full">
-                  <CardHeader>
-                    <CardTitle className="font-headline text-xl">Missing Keywords</CardTitle>
-                    <CardDescription>From the job description</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    {analysis.missingKeywords && analysis.missingKeywords.length > 0 ? (
-                      <div className="flex flex-wrap gap-2">
-                        {analysis.missingKeywords.map((keyword) => (
-                          <Badge key={keyword} variant="secondary">{keyword}</Badge>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="text-sm text-muted-foreground flex items-center gap-2">
-                        <CheckCircle className="w-4 h-4 text-green-500" />
-                        No missing keywords found. Great job!
-                      </p>
-                    )}
-                  </CardContent>
-                </Card>
+              <motion.div 
+                className="lg:col-span-2 grid md:grid-cols-2 gap-6"
+                initial="hidden"
+                animate="visible"
+                transition={{ staggerChildren: 0.1 }}
+              >
+                {analysis.atsCompatibilityReport !== undefined && (
+                  <motion.div variants={cardVariants} className="md:col-span-2">
+                    <Card className="h-full">
+                      <CardHeader>
+                        <CardTitle className="font-headline text-xl">ATS Report</CardTitle>
+                        <CardDescription>Compatibility analysis</CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <Accordion type="single" collapsible className="w-full">
+                            <AccordionItem value="report">
+                              <AccordionTrigger>View Full Report</AccordionTrigger>
+                              <AccordionContent>
+                                <ScrollArea className="h-32">
+                                  <p className="text-sm whitespace-pre-wrap p-1">{analysis.atsCompatibilityReport}</p>
+                                </ScrollArea>
+                              </AccordionContent>
+                            </AccordionItem>
+                            <AccordionItem value="issues">
+                              <AccordionTrigger>Structural Issues</AccordionTrigger>
+                              <AccordionContent>
+                                {analysis.structureIssues && analysis.structureIssues.length > 0 ? (
+                                  <ul className="list-disc pl-5 space-y-1 text-sm">
+                                    {analysis.structureIssues.map((issue, index) => (
+                                      <li key={index} className="flex items-start gap-2">
+                                        <XCircle className="w-4 h-4 text-destructive mt-1 shrink-0" />
+                                        <span>{issue}</span>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                ) : (
+                                  <p className="text-sm text-muted-foreground flex items-center gap-2">
+                                    <CheckCircle className="w-4 h-4 text-green-500" />
+                                    No major structural issues detected.
+                                  </p>
+                                )}
+                              </AccordionContent>
+                            </AccordionItem>
+                          </Accordion>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                )}
+                {analysis.missingKeywords !== undefined && (
+                  <motion.div variants={cardVariants} className="md:col-span-2">
+                    <Card className="h-full">
+                      <CardHeader>
+                        <CardTitle className="font-headline text-xl">Missing Keywords</CardTitle>
+                        <CardDescription>From the job description</CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        {analysis.missingKeywords && analysis.missingKeywords.length > 0 ? (
+                          <div className="flex flex-wrap gap-2">
+                            {analysis.missingKeywords.map((keyword) => (
+                              <Badge key={keyword} variant="secondary">{keyword}</Badge>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="text-sm text-muted-foreground flex items-center gap-2">
+                            <CheckCircle className="w-4 h-4 text-green-500" />
+                            No missing keywords found. Great job!
+                          </p>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                )}
               </motion.div>
+            </div>
+            {analysis.rewrittenResume && (
+                 <motion.div 
+                    className="grid md:grid-cols-2 gap-6"
+                    initial="hidden"
+                    animate="visible"
+                    transition={{ staggerChildren: 0.1 }}
+                >
+                    <motion.div variants={cardVariants}>
+                    <h3 className="font-semibold mb-2 text-lg">Original Resume</h3>
+                    <Textarea value={originalResume} readOnly className="h-96 font-code text-xs" />
+                    </motion.div>
+                    <motion.div variants={cardVariants}>
+                    <h3 className="font-semibold mb-2 flex items-center gap-2 text-primary text-lg">
+                        <RefreshCw className="w-5 h-5" /> Corrected Resume
+                    </h3>
+                    <Textarea value={analysis.rewrittenResume} readOnly className="h-96 font-code text-xs bg-secondary border-primary" />
+                    </motion.div>
+                </motion.div>
             )}
-          </motion.div>
         </div>
       ) : (
         // Generate mode layout
